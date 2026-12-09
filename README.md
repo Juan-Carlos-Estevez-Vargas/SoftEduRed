@@ -4,7 +4,7 @@ Aplicativo web realizado en PHP, JavaScript, HTML, y CSS, el cuál se encarga de
 
 > **Estado:** en reconstrucción. El esquema de `assets/proyecto.sql` no coincide todavía con el código; el plan de mejoramiento lo reemplaza por migraciones versionadas.
 
-## Configuración
+## Inicio rápido
 
 1. Copia `.env.example` como `.env` y llena la conexión a la base de datos y las claves de reCAPTCHA. El `.env` nunca se sube a git.
 2. Importa `assets/proyecto.sql` en un servidor MySQL o MariaDB, con un usuario propio (no `root`).
