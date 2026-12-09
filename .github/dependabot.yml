@@ -1,0 +1,31 @@
+# Avisa con un PR cuando una dependencia, una acción de GitHub o una imagen de
+# Docker tiene una versión nueva o un arreglo de seguridad (OWASP A06).
+# cooldown: espera 7 días antes de proponer una versión recién publicada,
+# por si resulta maliciosa o inestable.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      acciones:
+        patterns: ["*"]
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      dependencias:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

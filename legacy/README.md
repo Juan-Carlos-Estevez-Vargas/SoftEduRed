@@ -1,0 +1,19 @@
+# Código anterior (solo referencia)
+
+Esta carpeta guarda la versión en PHP sin framework, tal como estaba en julio
+de 2023. **No se despliega ni se mantiene**: tiene fallas de seguridad
+conocidas (contraseñas en texto plano, inyección SQL, sin CSRF ni control de
+acceso). Se borra módulo por módulo a medida que su reemplazo en Laravel pasa
+las pruebas.
+
+El volcado `assets/proyecto.sql` se eliminó porque traía datos personales; el
+esquema nuevo está en `database/migrations/`.
+
+| Módulo anterior | Reemplazo | Estado |
+| --- | --- | --- |
+| `Login/`, `services/loginService.php` | Autenticación de Laravel (fase 2) | Pendiente |
+| `persistence/DocumentTypeDAO.php`, `GenderDAO.php`, `RelationshipDAO.php`, `RoleDAO.php` | `app/Models/` + `CatalogSeeder` | Modelo listo, pantallas pendientes |
+| `persistence/CourseDAO.php`, `SubjectDAO.php`, `SubjectHasCourseDAO.php` | `Course`, `Subject`, `CourseSubject` | Modelo listo, pantallas pendientes |
+| `persistence/User*DAO.php`, `RoleHasUserDAO.php` | `User`, `Teacher`, `Attendant`, `Student`, `role_user` | Modelo listo, pantallas pendientes |
+| `persistence/atributes/NoAttendanceDAO.php` | `Absence` | Modelo listo, pantallas pendientes |
+| `SecurityQuestionDAO.php` | Se elimina: la recuperación será por correo con token | — |
