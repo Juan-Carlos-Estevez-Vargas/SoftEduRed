@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Enums\RoleSlug;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+/**
+ * Persona con acceso al sistema. Los datos propios de cada rol viven en
+ * teachers, attendants y students.
+ */
+#[Fillable([
+    'document_type_id', 'document_number', 'first_name', 'second_name', 'surname',
+    'second_surname', 'gender_id', 'address', 'phone', 'username', 'email', 'password',
+])]
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable
+{
+    /** @var array<string, mixed> */
+    protected $attributes = ['is_active' => true];
+
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable, SoftDeletes;
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    public function fullName(): string
+    {
+        return collect([$this->first_name, $this->second_name, $this->surname, $this->second_surname])
+            ->filter()
+            ->implode(' ');
+    }
+
+    /** @return BelongsTo<DocumentType, $this> */
+    public function documentType(): BelongsTo
+    {
+        return $this->belongsTo(DocumentType::class);
+    }
+
+    /** @return BelongsTo<Gender, $this> */
+    public function gender(): BelongsTo
+    {
+        return $this->belongsTo(Gender::class);
+    }
+
+    /** @return BelongsToMany<Role, $this> */
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class)->withPivot('is_active')->withTimestamps();
+    }
+
+    /** Solo cuenta los roles activos del usuario. */
+    public function hasRole(RoleSlug $role): bool
+    {
+        return $this->roles()
+            ->where('slug', $role->value)
+            ->wherePivot('is_active', true)
+            ->exists();
+    }
+
+    /** @return HasOne<Teacher, $this> */
+    public function teacher(): HasOne
+    {
+        return $this->hasOne(Teacher::class);
+    }
+
+    /** @return HasOne<Attendant, $this> */
+    public function attendant(): HasOne
+    {
+        return $this->hasOne(Attendant::class);
+    }
+
+    /** @return HasOne<Student, $this> */
+    public function student(): HasOne
+    {
+        return $this->hasOne(Student::class);
+    }
+}
