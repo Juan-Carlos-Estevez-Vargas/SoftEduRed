@@ -2,10 +2,9 @@
 #
 #   1. Busca secretos en los archivos y en todo el historial de git.
 #   2. Revisa que los enlaces internos de la documentación no estén rotos.
-#   3. Revisa la sintaxis de todos los archivos PHP con la versión fijada.
-#   4. Corre las pruebas de los scripts.
-# Cuando exista composer.json se suman composer audit, PHPStan y pruebas
-# (ver extras/php en la plantilla de proyectos).
+#   3. PHP 8.4: composer validate y audit, formato (Pint), tipos (Larastan
+#      nivel 8) y pruebas (Pest) con cobertura mínima de 70 %.
+#   4. Semgrep busca inyección SQL, XSS y demás (CodeQL no analiza PHP).
 name: CI
 
 on:
@@ -23,7 +22,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,17 +31,51 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+      # La misma versión que la imagen de Docker.
       - uses: shivammathur/setup-php@4424c9aab975b57bd706ee5a39c6b4334d6e4f60 # v2.40.0
         with:
           php-version: "8.4"
-          coverage: none
+          coverage: pcov
+          tools: composer:v2
       - name: Sin secretos en el repo ni en el historial
         run: node scripts/check-secrets.mjs --history
       - name: Enlaces internos de la documentación
         run: node scripts/check-links.mjs
       - name: Pruebas de los scripts
         run: node --test "scripts/*.test.mjs"
-      - name: Sintaxis PHP
+      - name: Dependencias PHP
         run: |
-          set -euo pipefail
-          git ls-files -z '*.php' | xargs -0 -n1 php -l > /dev/null
+          composer validate --strict
+          composer install --no-interaction --prefer-dist --no-progress
+          composer audit
+      - name: Formato (Pint)
+        run: vendor/bin/pint --test
+      - name: Tipos (Larastan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Pruebas (Pest) con cobertura mínima
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          vendor/bin/pest --coverage --min=70
+
+  semgrep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Semgrep (reglas de PHP y OWASP)
+        run: |
+          pipx run semgrep scan --config p/php --config p/owasp-top-ten \
+            --error --metrics=off --exclude vendor --exclude legacy
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: La imagen se construye
+        run: docker build -t softedured:ci .

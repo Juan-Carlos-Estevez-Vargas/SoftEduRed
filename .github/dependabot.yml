@@ -1,5 +1,5 @@
-# Avisa con un PR cuando una acción de GitHub tiene una versión nueva o un
-# arreglo de seguridad (OWASP A06). Composer se suma cuando exista composer.json.
+# Avisa con un PR cuando una dependencia, una acción de GitHub o una imagen de
+# Docker tiene una versión nueva o un arreglo de seguridad (OWASP A06).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -9,3 +9,15 @@ updates:
     groups:
       acciones:
         patterns: ["*"]
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dependencias:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly

@@ -8,24 +8,24 @@ El diagnóstico completo y el plan por fases están en el
 | --- | --- | --- | --- |
 | Ocultar API keys | 🟡 | Claves de reCAPTCHA y base de datos en `.env`; falta rotar la clave expuesta | CI (`check-secrets`) |
 | Eliminar secretos de git | 🟡 | `.env` ignorado y buscador en CI; la clave vieja sigue en el historial | CI |
-| Autorización por fila y por rol | ❌ | Solo `utils/index.php` revisa la sesión | |
+| Autorización por fila y por rol | ❌ | Roles listos en la base (`role_user`); faltan middleware y políticas (fase 2) | |
 | Bloquear manipulación de campos | ❌ | | |
 | Proteger sesión y cookies | ❌ | | |
-| Hashear contraseñas | ❌ | Se guardan en texto plano | |
-| Parametrizar queries | 🟡 | Los DAO nuevos usan PDO preparado; unas 20 consultas viejas concatenan | |
+| Hashear contraseñas | 🟡 | El modelo `User` las guarda con hash (`'password' => 'hashed'`); falta el inicio de sesión nuevo | `SeederTest` |
+| Parametrizar queries | 🟡 | El código nuevo usa Eloquent; el código de `legacy/` (que no se despliega) sigue concatenando | Semgrep en CI |
 | Tokens CSRF en formularios | ❌ | Borrados por GET sin token | |
 | Control de acceso en cada ruta | ❌ | | |
 | Recuperación de cuenta segura | ❌ | Pregunta de seguridad en texto plano | |
-| Errores sin detalles internos | 🟡 | La conexión ya no muestra el error de PDO; quedan `alert()` y errores tragados | |
+| Errores sin detalles internos | 🟡 | Laravel con `APP_DEBUG=false` y `display_errors=Off` en Docker | `docker/php.ini` |
 | Validar inputs | ❌ | | |
-| Sanitizar contenido | ❌ | Salida sin `htmlspecialchars` | |
+| Sanitizar contenido | 🟡 | Blade escapa por defecto en las vistas nuevas | |
 | Restringir archivos | ➖ | La subida de foto está desactivada | |
 | Forzar HTTPS | ❌ | | |
 | Cabeceras de seguridad | ❌ | | |
 | Rate limiting | ❌ | | |
 | Protección contra bots | 🟡 | reCAPTCHA v3 en el login | |
-| Escanear dependencias | 🟡 | Dependabot de acciones; Composer cuando exista `composer.json` | `dependabot.yml` |
-| Análisis de código | ❌ | Semgrep llega con Composer (CodeQL no analiza PHP) | |
+| Escanear dependencias | ✅ | Dependabot (acciones, Composer, Docker) + `composer audit` en CI | `dependabot.yml`, `ci.yml` |
+| Análisis de código | ✅ | Semgrep (`p/php`, `p/owasp-top-ten`) en cada PR, Larastan nivel 8 | `ci.yml` |
 | Mínimo privilegio | 🟡 | CI con `contents: read`; la base aún se documenta con usuario propio, no `root` | `ci.yml` |
 | Acciones fijadas por SHA | ✅ | `uses: accion@<sha> # vX` | `.github/workflows/` |
 | Auditoría de acciones de administración | ❌ | | |

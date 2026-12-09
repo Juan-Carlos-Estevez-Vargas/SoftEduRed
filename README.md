@@ -1,16 +1,89 @@
 # SoftEduRed
 
-Aplicativo web realizado en PHP, JavaScript, HTML, y CSS, el cuál se encarga de manejar el control de notas y asistencia de una institución educativa.
+**Notas y asistencia para instituciones educativas: docentes, acudientes y estudiantes en un solo lugar.**
 
-> **Estado:** en reconstrucción. El esquema de `assets/proyecto.sql` no coincide todavía con el código; el plan de mejoramiento lo reemplaza por migraciones versionadas.
+[![CI](https://github.com/Juan-Carlos-Estevez-Vargas/SoftEduRed/actions/workflows/ci.yml/badge.svg)](https://github.com/Juan-Carlos-Estevez-Vargas/SoftEduRed/actions/workflows/ci.yml)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+
+> **Estado: en reconstrucción.** La app se está pasando a Laravel 13 por fases.
+> Ya están el esquema de base de datos, los modelos, Docker y el CI. El inicio
+> de sesión y las pantallas llegan en las próximas fases. El código anterior
+> está en [`legacy/`](legacy/README.md) solo como referencia.
+
+## Contenido
+
+- [Funcionalidades](#funcionalidades)
+- [Tecnologías](#tecnologías)
+- [Inicio rápido](#inicio-rápido)
+- [Comandos](#comandos)
+- [Arquitectura](#arquitectura)
+- [Seguridad](#seguridad)
+- [Licencia](#licencia)
+
+## Funcionalidades
+
+| Área | Para quién | Estado |
+| --- | --- | --- |
+| Catálogos (tipos de documento, géneros, parentescos, roles) | Administración | Modelo listo |
+| Cursos, asignaturas y asignación a cursos | Administración | Modelo listo |
+| Usuarios por rol (docente, acudiente, estudiante) | Administración | Modelo listo |
+| Inasistencias por asignatura | Docentes, acudientes | Modelo listo |
+| Notas y boletines | Docentes, acudientes, estudiantes | Pendiente (fase 3) |
+| Inicio de sesión, roles y recuperación por correo | Todos | Pendiente (fase 2) |
+
+## Tecnologías
+
+| Capa | Tecnología |
+| --- | --- |
+| Backend | PHP 8.4, Laravel 13 |
+| Base de datos | MariaDB 11 (SQLite en memoria para las pruebas) |
+| Pruebas y calidad | Pest, Larastan nivel 8, Pint, Semgrep |
+| Entorno local | Docker Compose (app, MariaDB, Mailpit) |
 
 ## Inicio rápido
 
-1. Copia `.env.example` como `.env` y llena la conexión a la base de datos y las claves de reCAPTCHA. El `.env` nunca se sube a git.
-2. Importa `assets/proyecto.sql` en un servidor MySQL o MariaDB, con un usuario propio (no `root`).
+Con Docker:
+
+```bash
+cp .env.example .env          # llena DB_PASSWORD y DB_ROOT_PASSWORD
+docker compose up -d --build
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
+
+La app queda en <http://localhost:8080> y los correos de prueba en
+<http://localhost:8025>. `migrate --seed` crea el usuario `admin` e imprime su
+contraseña (o usa `SEED_ADMIN_PASSWORD`).
+
+Sin Docker necesitas PHP 8.3 o superior, Composer y MariaDB o MySQL:
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+## Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `vendor/bin/pest` | Corre las pruebas |
+| `vendor/bin/pint` | Da formato al código |
+| `vendor/bin/phpstan analyse` | Revisa los tipos con Larastan |
+| `php artisan migrate:fresh --seed` | Rehace la base con datos de prueba |
+| `node scripts/check-secrets.mjs --history` | Busca claves en el repo y en el historial |
+
+## Arquitectura
+
+Diagramas de arquitectura, modelo de datos y CI en
+[docs/DIAGRAMAS.md](docs/DIAGRAMAS.md). La razón para pasar a Laravel está en
+[docs/adr/0001-migrar-a-laravel.md](docs/adr/0001-migrar-a-laravel.md).
 
 ## Seguridad
 
+El estado de cada punto está en [docs/SEGURIDAD_OWASP.md](docs/SEGURIDAD_OWASP.md).
 Para reportar una vulnerabilidad, sigue la [política de seguridad](SECURITY.md).
 
 ## Licencia

@@ -1,0 +1,11 @@
+# Análisis estático con Larastan. El código viejo de legacy/ queda fuera:
+# se reemplaza módulo por módulo y no se arregla en su lugar.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - app
+        - database
+        - routes
