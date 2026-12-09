@@ -2,7 +2,20 @@
 
 Aplicativo web realizado en PHP, JavaScript, HTML, y CSS, el cuál se encarga de manejar el control de notas y asistencia de una institución educativa.
 
-Para poder ejecutar el código es necesario importar la base de datos "proyecto.sql" en algún servidor de MySQL y cambiar la configuración de la conexión a la base de datos según sea el caso.
+> **Estado:** en reconstrucción. El esquema de `assets/proyecto.sql` no coincide todavía con el código; el plan de mejoramiento lo reemplaza por migraciones versionadas.
+
+## Configuración
+
+1. Copia `.env.example` como `.env` y llena la conexión a la base de datos y las claves de reCAPTCHA. El `.env` nunca se sube a git.
+2. Importa `assets/proyecto.sql` en un servidor MySQL o MariaDB, con un usuario propio (no `root`).
+
+## Seguridad
+
+Para reportar una vulnerabilidad, sigue la [política de seguridad](SECURITY.md).
+
+## Licencia
+
+[MIT](LICENSE).
 
 # Mis redes sociales
 

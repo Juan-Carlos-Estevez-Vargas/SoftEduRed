@@ -1,11 +1,8 @@
 <?php
+	require_once __DIR__ . '/../../config/env.php';
+
 	class Database
 	{
-		// Variables encapsuladas
-		private static $dbhost = "localhost";
-		private static $dbname = "soft_edu_red";
-		private static $dbuser = "root";
-		private static $dbpass = "";
 
 		/**
 		 * Connects to the database and returns a PDO object.
@@ -15,13 +12,17 @@
 		public static function connect()
 		{
 			try {
-				$dsn = "mysql:host=" . self::$dbhost . ";dbname=" . self::$dbname;
+				$dsn = "mysql:host=" . env('DB_HOST', 'localhost') . ";dbname=" . env('DB_NAME', 'soft_edu_red') . ";charset=utf8mb4";
 				$options = [
-						PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
+						PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+						PDO::ATTR_EMULATE_PREPARES => false,
 				];
-				return new PDO($dsn, self::$dbuser, self::$dbpass, $options);
+				return new PDO($dsn, env('DB_USER', ''), env('DB_PASS', ''), $options);
 			} catch (PDOException $e) {
-				die($e->getMessage());
+				// El detalle va al log; la persona solo ve un mensaje general.
+				error_log('Error de conexión a la base de datos: ' . $e->getMessage());
+				http_response_code(500);
+				die(env('APP_DEBUG') === 'true' ? $e->getMessage() : 'No fue posible conectar con la base de datos.');
 			}
 		}
 	}

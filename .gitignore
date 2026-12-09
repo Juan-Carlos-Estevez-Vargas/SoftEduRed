@@ -1,0 +1,31 @@
+# Secretos y configuración local: nunca al repo.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencias y builds
+node_modules/
+vendor/
+dist/
+build/
+target/
+out/
+.gradle/
+__pycache__/
+.phpunit.cache/
+.phpunit.result.cache
+.php-cs-fixer.cache
+.phpstan/
+*.pyc
+.venv/
+
+# Editores y sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
+coverage/

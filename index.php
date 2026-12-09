@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
   <meta charset="UTF-8">
@@ -89,7 +89,7 @@
                     <div class="col">
                       <button type="submit" name="g-recaptcha-response"
                         class="g-recaptcha btn btn-primary btn-block col"
-                        data-sitekey="6LfljvYmAAAAABfCT7iAG0pjC8fWf2DYFM3qpB4p" data-callback='onSubmit'
+                        data-sitekey="<?php echo htmlspecialchars((string) env('RECAPTCHA_SITE_KEY', ''), ENT_QUOTES, 'UTF-8'); ?>" data-callback='onSubmit'
                         data-action='submit'>
                         Iniciar Sesión
                       </button>

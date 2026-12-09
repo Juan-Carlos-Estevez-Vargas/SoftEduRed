@@ -1,6 +1,7 @@
 <?php
     require_once "../persistence/loginDAO.php";
     require_once '../utils/Message.php';
+    require_once __DIR__ . '/../config/env.php';
     
     class LoginService
     {
@@ -32,8 +33,8 @@
         public function loginUser(string $username, string $password): void
         {
             // Verificar el captcha
-            $captchaResponse = $_POST['g-recaptcha-response'];
-            $secretKey = '6LfljvYmAAAAAApKPbs6XoVZtiPxL0lxl9PnQuGa';
+            $captchaResponse = $_POST['g-recaptcha-response'] ?? '';
+            $secretKey = env('RECAPTCHA_SECRET_KEY', '');
             if (!$this->validateCaptcha($captchaResponse, $secretKey)) {
                 Message::showErrorMessage("Captcha inválido.", '../../index.php');
                 return;

@@ -1,0 +1,48 @@
+# CI de SoftEduRed: corre en cada push y PR.
+#
+#   1. Busca secretos en los archivos y en todo el historial de git.
+#   2. Revisa que los enlaces internos de la documentación no estén rotos.
+#   3. Revisa la sintaxis de todos los archivos PHP con la versión fijada.
+#   4. Corre las pruebas de los scripts.
+# Cuando exista composer.json se suman composer audit, PHPStan y pruebas
+# (ver extras/php en la plantilla de proyectos).
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: shivammathur/setup-php@4424c9aab975b57bd706ee5a39c6b4334d6e4f60 # v2.40.0
+        with:
+          php-version: "8.4"
+          coverage: none
+      - name: Sin secretos en el repo ni en el historial
+        run: node scripts/check-secrets.mjs --history
+      - name: Enlaces internos de la documentación
+        run: node scripts/check-links.mjs
+      - name: Pruebas de los scripts
+        run: node --test "scripts/*.test.mjs"
+      - name: Sintaxis PHP
+        run: |
+          set -euo pipefail
+          git ls-files -z '*.php' | xargs -0 -n1 php -l > /dev/null
