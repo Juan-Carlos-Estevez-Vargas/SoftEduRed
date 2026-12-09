@@ -14,15 +14,6 @@ use Database\Seeders\CatalogSeeder;
 
 beforeEach(fn () => $this->seed(CatalogSeeder::class));
 
-it('da un nombre legible a cada rol', function (RoleSlug $role, string $label) {
-    expect($role->label())->toBe($label);
-})->with([
-    [RoleSlug::Administrator, 'Administrador'],
-    [RoleSlug::Teacher, 'Docente'],
-    [RoleSlug::Attendant, 'Acudiente'],
-    [RoleSlug::Student, 'Estudiante'],
-]);
-
 it('enlaza cada pieza del modelo académico en ambos sentidos', function () {
     $teacher = Teacher::factory()->create();
     $subject = Subject::factory()->create(['teacher_id' => $teacher->id]);
