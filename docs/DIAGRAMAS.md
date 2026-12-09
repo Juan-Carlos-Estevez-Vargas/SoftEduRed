@@ -12,6 +12,44 @@ flowchart TB
   S -.-> MAIL["Correo (SMTP / Mailpit en local)"]
 ```
 
+## Inicio de sesión y permisos
+
+```mermaid
+sequenceDiagram
+  actor P as Persona
+  participant L as /ingresar
+  participant T as Turnstile
+  participant A as Laravel Auth
+  participant DB as Base de datos
+  P->>L: usuario o correo + contraseña (con token CSRF)
+  L->>L: ¿más de 5 intentos en 1 min? → bloqueo
+  L->>T: valida el token (si está configurado)
+  T-->>L: ok / falla
+  L->>A: attempt(usuario, contraseña, activo)
+  A->>DB: busca y compara el hash
+  A-->>L: ok
+  L->>L: ¿tiene un rol activo? · ID de sesión nuevo
+  L->>DB: audit_logs: auth.login
+  L-->>P: /panel (solo los estudiantes que le tocan)
+```
+
+## Capas de seguridad
+
+```mermaid
+flowchart TB
+  R["Petición"] --> H["HTTPS + HSTS"]
+  H --> SH["Cabeceras: CSP, X-Frame-Options, nosniff"]
+  SH --> RL["Límite de intentos por IP y por cuenta"]
+  RL --> CS["Token CSRF"]
+  CS --> AU["Sesión: auth, cuenta activa, AuthenticateSession"]
+  AU --> RO["Rol de la ruta (middleware role:)"]
+  RO --> PO["Política por fila (StudentPolicy, visibleTo)"]
+  PO --> V["Validación en el servidor"]
+  V --> ORM["Eloquent con parámetros"]
+  ORM --> DB[("MariaDB")]
+  AU -.-> LOG["audit_logs"]
+```
+
 ## Modelo de datos
 
 ```mermaid
@@ -32,6 +70,7 @@ erDiagram
   course_subject ||--o{ absences : ""
   students ||--o{ absences : "falta a"
   users |o--o{ absences : "registra"
+  users |o--o{ audit_logs : "hace"
 ```
 
 ## Integración y despliegue

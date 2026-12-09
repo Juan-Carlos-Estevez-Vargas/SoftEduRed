@@ -1,0 +1,38 @@
+@extends('layouts.app')
+
+@section('title', 'Panel')
+
+@section('content')
+    <h1>Hola, {{ $user->first_name }}</h1>
+    <p>Roles: {{ $roles->pluck('name')->join(', ') ?: 'ninguno' }}</p>
+    @include('partials.status')
+
+    <section class="tarjeta ancha" aria-labelledby="estudiantes">
+        <h2 id="estudiantes">Estudiantes</h2>
+        @if ($students->isEmpty())
+            <p>No tienes estudiantes a cargo.</p>
+        @else
+            <table>
+                <thead><tr><th scope="col">Nombre</th><th scope="col">Curso</th></tr></thead>
+                <tbody>
+                    @foreach ($students as $student)
+                        <tr><td>{{ $student->user?->fullName() }}</td><td>{{ $student->course?->name ?? 'Sin curso' }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </section>
+
+    <section class="tarjeta ancha" aria-labelledby="seguridad">
+        <h2 id="seguridad">Seguridad de la cuenta</h2>
+        <p>Si dejaste la sesión abierta en otro equipo, ciérrala desde aquí.</p>
+        <form method="POST" action="{{ route('logout.others') }}" novalidate>
+            @csrf
+            <label for="password">Tu contraseña actual</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+            @error('password') <p id="password-error" class="error">{{ $message }}</p> @enderror
+            <button type="submit">Cerrar sesión en los demás dispositivos</button>
+        </form>
+    </section>
+@endsection

@@ -6,8 +6,8 @@
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 > **Estado: en reconstrucción.** La app se está pasando a Laravel 13 por fases.
-> Ya están el esquema de base de datos, los modelos, Docker y el CI. El inicio
-> de sesión y las pantallas llegan en las próximas fases. El código anterior
+> Ya están la base de datos, Docker, el CI y el acceso seguro (ingreso, roles,
+> recuperación por correo). Las pantallas de cada módulo llegan en la fase 3. El código anterior
 > está en [`legacy/`](legacy/README.md) solo como referencia.
 
 ## Contenido
@@ -29,7 +29,8 @@
 | Usuarios por rol (docente, acudiente, estudiante) | Administración | Modelo listo |
 | Inasistencias por asignatura | Docentes, acudientes | Modelo listo |
 | Notas y boletines | Docentes, acudientes, estudiantes | Pendiente (fase 3) |
-| Inicio de sesión, roles y recuperación por correo | Todos | Pendiente (fase 2) |
+| Inicio de sesión, roles y recuperación por correo | Todos | Listo |
+| Panel con los estudiantes que le tocan a cada persona | Todos | Listo |
 
 ## Tecnologías
 
@@ -38,6 +39,7 @@
 | Backend | PHP 8.4, Laravel 13 |
 | Base de datos | MariaDB 11 (SQLite en memoria para las pruebas) |
 | Pruebas y calidad | Pest, Larastan nivel 8, Pint, Semgrep |
+| Protección contra bots | Cloudflare Turnstile |
 | Entorno local | Docker Compose (app, MariaDB, Mailpit) |
 
 ## Inicio rápido
@@ -51,7 +53,7 @@ docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
 ```
 
-La app queda en <http://localhost:8080> y los correos de prueba en
+La app queda en <http://localhost:8080> (ingreso en `/ingresar`) y los correos de prueba en
 <http://localhost:8025>. `migrate --seed` crea el usuario `admin` e imprime su
 contraseña (o usa `SEED_ADMIN_PASSWORD`).
 
@@ -83,7 +85,11 @@ Diagramas de arquitectura, modelo de datos y CI en
 
 ## Seguridad
 
-El estado de cada punto está en [docs/SEGURIDAD_OWASP.md](docs/SEGURIDAD_OWASP.md).
+- Contraseñas con hash, límite de intentos, Turnstile y recuperación por correo con token de un solo uso.
+- Cada ruta exige sesión y rol; cada persona ve solo los estudiantes que le corresponden.
+- Cabeceras de seguridad (CSP, HSTS, `X-Frame-Options`) y registro de auditoría de los accesos.
+
+Para producción mira [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). El estado de cada punto está en [docs/SEGURIDAD_OWASP.md](docs/SEGURIDAD_OWASP.md).
 Para reportar una vulnerabilidad, sigue la [política de seguridad](SECURITY.md).
 
 ## Licencia

@@ -1,0 +1,23 @@
+/* Estilos base de SoftEduRed. Archivo propio para cumplir la CSP (sin estilos en línea). */
+:root { color-scheme: light dark; --fondo: #f5f5f5; --texto: #1f2937; --tarjeta: #fff; --borde: #d1d5db; --acento: #1d4ed8; --error: #b91c1c; --ok: #047857; }
+@media (prefers-color-scheme: dark) { :root { --fondo: #111827; --texto: #f3f4f6; --tarjeta: #1f2937; --borde: #374151; --acento: #93c5fd; --error: #fca5a5; --ok: #6ee7b7; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); line-height: 1.5; }
+.saltar { position: absolute; left: -999px; }
+.saltar:focus { left: 1rem; top: 1rem; background: var(--tarjeta); padding: .5rem 1rem; }
+header.barra { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1.5rem; background: var(--tarjeta); border-bottom: 1px solid var(--borde); }
+main { max-width: 56rem; margin: 2rem auto; padding: 0 1rem; }
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: .5rem; padding: 2rem; max-width: 26rem; margin: 2rem auto; }
+.tarjeta.ancha { max-width: none; }
+label { display: block; font-weight: 600; margin-top: 1rem; }
+input[type=text], input[type=email], input[type=password] { width: 100%; padding: .6rem; margin-top: .25rem; border: 1px solid var(--borde); border-radius: .375rem; font: inherit; background: var(--fondo); color: var(--texto); }
+button, .boton { display: inline-block; margin-top: 1.25rem; padding: .6rem 1.2rem; border: 0; border-radius: .375rem; background: var(--acento); color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+@media (prefers-color-scheme: dark) { button, .boton { color: #111827; } }
+button.secundario { background: transparent; color: var(--acento); border: 1px solid var(--acento); }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.error { color: var(--error); }
+.estado { color: var(--ok); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--borde); }
+.en-linea { display: inline; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

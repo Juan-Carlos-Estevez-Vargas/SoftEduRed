@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\RoleSlug;
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -48,5 +51,34 @@ class Student extends Model
     public function absences(): HasMany
     {
         return $this->hasMany(Absence::class);
+    }
+
+    /**
+     * Autorización por fila: administración ve a todos; un acudiente, a sus
+     * estudiantes; un docente, a los de los cursos donde dicta; un estudiante, a sí mismo.
+     *
+     * @param  Builder<Student>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        if ($user->hasRole(RoleSlug::Administrator)) {
+            return;
+        }
+
+        $query->where(function (Builder $q) use ($user): void {
+            $q->where('user_id', $user->id);
+
+            if ($user->hasRole(RoleSlug::Attendant)) {
+                $q->orWhereHas('attendant', fn (Builder $a) => $a->where('user_id', $user->id));
+            }
+
+            if ($user->hasRole(RoleSlug::Teacher)) {
+                $q->orWhereHas(
+                    'course.subjects.teacher',
+                    fn (Builder $t) => $t->where('teachers.user_id', $user->id),
+                );
+            }
+        });
     }
 }

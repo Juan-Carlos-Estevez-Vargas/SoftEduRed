@@ -37,4 +37,13 @@ return [
         ],
     ],
 
+    /*
+    | Cloudflare Turnstile protege el inicio de sesión y la recuperación de
+    | contraseña contra bots. Sin secret_key (en local y en pruebas) no se exige.
+    */
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
 ];
