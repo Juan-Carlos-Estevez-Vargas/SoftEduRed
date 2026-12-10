@@ -27,6 +27,7 @@
                     <a href="{{ route('admin.subjects.index') }}">Asignaturas</a>
                     <a href="{{ route('admin.catalogs.index', 'cursos') }}">Catálogos</a>
                 @endif
+                <a href="{{ route('my-data.show') }}">Mis datos</a>
             </nav>
             <form method="POST" action="{{ route('logout') }}" class="en-linea">
                 @csrf
@@ -43,5 +44,10 @@
         @endif
         @yield('content')
     </main>
+    <footer class="pie">
+        <a href="{{ route('legal.privacy') }}">Política de tratamiento de datos</a>
+        <a href="{{ route('legal.terms') }}">Términos de uso</a>
+        <span>Responsable: {{ config('legal.controller.name') }}</span>
+    </footer>
 </body>
 </html>

@@ -29,9 +29,11 @@ El diagnóstico completo y el plan por fases están en el
 | Mínimo privilegio | 🟡 | CI con `contents: read`; la base aún se documenta con usuario propio, no `root` | `ci.yml` |
 | Acciones fijadas por SHA | ✅ | `uses: accion@<sha> # vX` | `.github/workflows/` |
 | Auditoría de acciones de administración | ✅ | `audit_logs` guarda ingresos, fallos, bloqueos y cambios de contraseña con la IP cifrada con hash; y las acciones de administración (usuarios, asignaturas, catálogos) | `AuthTest`, `AdminTest` |
+| Datos personales (Ley 1581) | ✅ | Política, términos, autorización con prueba en `consents`, descarga de los datos propios y registro en auditoría | `LegalTest`, [LEGAL.md](LEGAL.md) |
 
 ## Lo que se activa a mano
 
+- Poner los datos reales del responsable en `LEGAL_CONTROLLER_*` y que la institución revise la política (ver [LEGAL.md](LEGAL.md)).
 - Borrar la clave secreta de reCAPTCHA expuesta (la app ya usa Turnstile).
 - Crear el sitio en Cloudflare Turnstile y poner `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` en el servidor.
 - GitHub → Settings → Code security: Secret scanning, Push protection, Dependabot alerts, Private vulnerability reporting.

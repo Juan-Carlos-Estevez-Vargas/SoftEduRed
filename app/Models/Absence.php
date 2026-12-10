@@ -7,8 +7,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
-/** Inasistencia de un estudiante a una asignatura en una fecha. */
+/**
+ * Inasistencia de un estudiante a una asignatura en una fecha.
+ *
+ * @property Carbon $date
+ * @property bool $is_justified
+ */
 #[Fillable(['student_id', 'course_subject_id', 'date', 'is_justified', 'notes', 'recorded_by'])]
 class Absence extends Model
 {
