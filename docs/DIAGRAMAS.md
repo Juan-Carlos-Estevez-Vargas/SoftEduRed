@@ -39,7 +39,7 @@ sequenceDiagram
 flowchart TB
   R["Petición"] --> H["HTTPS + HSTS"]
   H --> SH["Cabeceras: CSP, X-Frame-Options, nosniff"]
-  SH --> RL["Límite de intentos por IP y por cuenta"]
+  SH --> RL["Límites: ingreso por cuenta e IP · app por persona · escrituras · descargas"]
   RL --> CS["Token CSRF"]
   CS --> AU["Sesión: auth, cuenta activa, AuthenticateSession"]
   AU --> CO["Autorización de datos vigente (EnsureConsent)"]
@@ -47,8 +47,9 @@ flowchart TB
   RO --> PO["Política por fila (StudentPolicy, CourseSubjectPolicy, visibleTo)"]
   PO --> V["Validación en el servidor"]
   V --> ORM["Eloquent con parámetros"]
-  ORM --> DB[("MariaDB")]
-  AU -.-> LOG["audit_logs"]
+  ORM --> ENC["Cifrado en la base: teléfono, dirección, observaciones<br/>contraseñas con Argon2id"]
+  ENC --> DB[("MariaDB (TLS)")]
+  AU -.-> LOG["audit_logs (IP con HMAC)"]
 ```
 
 ## Modelo de datos

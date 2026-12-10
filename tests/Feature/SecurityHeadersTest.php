@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use App\Enums\RoleSlug;
+use App\Models\User;
+use Database\Seeders\CatalogSeeder;
 
 it('envía las cabeceras de seguridad', function () {
     $response = $this->get('/');
@@ -24,4 +27,21 @@ it('agrega HSTS cuando la petición llega por HTTPS', function () {
 
 it('protege los formularios con CSRF', function () {
     expect(file_get_contents(resource_path('views/auth/login.blade.php')))->toContain('@csrf');
+});
+
+it('no deja que el navegador guarde páginas con sesión y aísla los recursos', function () {
+    $this->seed(CatalogSeeder::class);
+    $user = grant(User::factory()->create(), RoleSlug::Teacher);
+
+    $response = $this->actingAs($user)->get(route('panel'))->assertOk();
+
+    expect($response->headers->get('Cache-Control'))->toContain('no-store')
+        ->and($response->headers->get('Cross-Origin-Resource-Policy'))->toBe('same-origin')
+        ->and($response->headers->get('X-Permitted-Cross-Domain-Policies'))->toBe('none');
+});
+
+it('pide los archivos estáticos con versión para guardarlos en caché', function () {
+    $this->get(route('login'))
+        ->assertSee('css/app.css?v=', false)
+        ->assertSee('manifest.webmanifest', false);
 });

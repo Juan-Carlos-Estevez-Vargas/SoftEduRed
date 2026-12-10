@@ -12,6 +12,7 @@
         <h1>{{ $catalog->title }}</h1>
         <a class="boton" href="{{ route('admin.catalogs.create', $catalog->slug) }}">Agregar {{ $catalog->singular }}</a>
     </div>
+    <div class="tabla" role="region" aria-label="Tabla (desliza para ver más)" tabindex="0">
     <table>
         <thead><tr><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
         <tbody>
@@ -33,5 +34,6 @@
             @endforelse
         </tbody>
     </table>
+    </div>
     {{ $items->links('partials.pagination') }}
 @endsection

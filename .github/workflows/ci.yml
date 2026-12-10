@@ -79,3 +79,25 @@ jobs:
           persist-credentials: false
       - name: La imagen se construye
         run: docker build -t softedured:ci .
+      - name: La imagen arranca y responde rápido y con cabeceras seguras
+        run: |
+          set -euo pipefail
+          key="base64:$(openssl rand -base64 32)"
+          docker run -d --name app -p 8080:80 \
+            -e APP_ENV=production -e APP_DEBUG=false -e APP_KEY="$key" \
+            -e APP_URL=http://localhost:8080 -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: \
+            -e SESSION_DRIVER=file -e CACHE_STORE=file -e LOG_CHANNEL=stderr softedured:ci
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/up >/dev/null && break || sleep 1; done
+          curl -fsS http://localhost:8080/up >/dev/null || { docker logs app; exit 1; }
+          headers=$(curl -sSI http://localhost:8080/ingresar)
+          echo "$headers"
+          grep -qi '^content-security-policy:' <<< "$headers"
+          grep -qi '^x-frame-options: DENY' <<< "$headers"
+          ! grep -qi '^x-powered-by:' <<< "$headers"
+          ! grep -qi '^server: Apache/' <<< "$headers"
+          css=$(curl -sSI -H 'Accept-Encoding: gzip' "http://localhost:8080/css/app.css?v=1")
+          echo "$css"
+          grep -qi 'cache-control: public, max-age=31536000, immutable' <<< "$css"
+          grep -qi 'content-encoding: gzip' <<< "$css"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/.env)" != "200"
+          docker logs app 2>&1 | tail -20

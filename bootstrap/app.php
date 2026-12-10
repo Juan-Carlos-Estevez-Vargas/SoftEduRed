@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             SecurityHeaders::class,
+            // Límite general por persona o por IP (ver AppServiceProvider y config/limits.php).
+            'throttle:app',
             // Cierra las sesiones viejas cuando cambia la contraseña.
             AuthenticateSession::class,
             EnsureUserIsActive::class,

@@ -24,7 +24,7 @@ class Grade extends Model
 
     protected function casts(): array
     {
-        return ['score' => 'float'];
+        return ['score' => 'float', 'observation' => 'encrypted'];
     }
 
     /** Aprueba con la nota mínima que configuró la institución. */

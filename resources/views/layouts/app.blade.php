@@ -6,12 +6,16 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="description" content="SoftEduRed: notas y asistencia de la institución educativa.">
     <title>@yield('title', 'Inicio') · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <meta name="theme-color" content="#1d4ed8">
+    <link rel="manifest" href="{{ \App\Support\Asset::url('manifest.webmanifest') }}">
+    <link rel="icon" href="{{ \App\Support\Asset::url('favicon.ico') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/app.css') }}">
     @if (config('services.turnstile.site_key'))
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif
     @auth
-        <script src="{{ asset('js/tour.js') }}" defer></script>
+        <script src="{{ \App\Support\Asset::url('js/app.js') }}" defer></script>
+        <script src="{{ \App\Support\Asset::url('js/tour.js') }}" defer></script>
     @endauth
 </head>
 <body data-page="{{ Route::currentRouteName() }}">
@@ -19,8 +23,9 @@
     @auth
         @php($me = auth()->user())
         <header class="barra">
-            <nav aria-label="Principal" class="menu">
-                <a href="{{ route('panel') }}" data-tour-page="panel" data-tour="Este es el menú. Con el nombre de la app vuelves siempre al panel." data-tour-order="1"><strong>{{ config('app.name') }}</strong></a>
+            <a class="marca" href="{{ route('panel') }}" data-tour-page="panel" data-tour="Con el nombre de la app vuelves siempre al panel." data-tour-order="1"><strong>{{ config('app.name') }}</strong></a>
+            <button type="button" class="secundario menu-boton" aria-expanded="false" aria-controls="menu-principal" hidden data-tour-page="panel" data-tour="En el celular, toca Menú para ir a cada sección." data-tour-order="2">Menú</button>
+            <nav aria-label="Principal" class="menu" id="menu-principal">
                 @if ($me->hasRole(\App\Enums\RoleSlug::Administrator) || $me->hasRole(\App\Enums\RoleSlug::Teacher))
                     <a href="{{ route('attendance.index') }}" data-tour-page="panel" data-tour="En Asistencia marcas quién faltó a tus clases cada día." data-tour-order="2">Asistencia</a>
                     <a href="{{ route('grades.index') }}" data-tour-page="panel" data-tour="En Notas registras las notas de cada periodo abierto." data-tour-order="3">Notas</a>
@@ -34,11 +39,11 @@
                 @endif
                 <a href="{{ route('my-data.show') }}" data-tour-page="panel" data-tour="En Mis datos ves y descargas tu información personal." data-tour-order="9">Mis datos</a>
                 <button type="button" class="secundario" id="tour-iniciar" hidden data-tour="Con este botón vuelves a ver el tutorial de la página en la que estés." data-tour-order="10">Tutorial</button>
+                <form method="POST" action="{{ route('logout') }}" class="en-linea">
+                    @csrf
+                    <button type="submit" class="secundario">Cerrar sesión</button>
+                </form>
             </nav>
-            <form method="POST" action="{{ route('logout') }}" class="en-linea">
-                @csrf
-                <button type="submit" class="secundario">Cerrar sesión</button>
-            </form>
         </header>
     @endauth
     <main id="contenido">

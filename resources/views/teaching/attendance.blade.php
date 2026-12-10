@@ -13,6 +13,7 @@
     <form method="POST" action="{{ route('attendance.update', $courseSubject) }}">
         @csrf @method('PUT')
         <input type="hidden" name="date" value="{{ $date }}">
+        <div class="tabla" role="region" aria-label="Tabla (desliza para ver más)" tabindex="0">
         <table data-tour="Marca a quien faltó. Si trajo excusa, marca también Justificada." data-tour-order="2">
             <caption>Marca a quienes faltaron el {{ $date }}</caption>
             <thead><tr><th scope="col">Estudiante</th><th scope="col">Faltó</th><th scope="col">Justificada</th></tr></thead>
@@ -29,6 +30,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
         <button type="submit" data-tour="Guarda. Puedes volver a la misma fecha para corregir." data-tour-order="3">Guardar asistencia</button>
     </form>
 @endsection

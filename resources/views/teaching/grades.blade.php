@@ -19,6 +19,7 @@
 
         <form method="POST" action="{{ route('grades.update', [$courseSubject, $period]) }}">
             @csrf @method('PUT')
+            <div class="tabla" role="region" aria-label="Tabla (desliza para ver más)" tabindex="0">
             <table data-tour="Escribe la nota de cada estudiante con máximo un decimal, y una observación si hace falta." data-tour-order="2">
                 <caption>Notas de {{ $institution->formatScore($institution->gradeMin()) }} a {{ $institution->formatScore($institution->gradeMax()) }}. Se aprueba con {{ $institution->formatScore($institution->gradePassing()) }}. {{ $period->is_open ? '' : 'El periodo está cerrado.' }}</caption>
                 <thead><tr><th scope="col">Estudiante</th><th scope="col">Nota</th><th scope="col">Observación</th></tr></thead>
@@ -35,6 +36,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
             @if ($period->is_open)
                 <button type="submit" data-tour="Guarda. Las notas en rojo quedan por debajo de la nota para aprobar." data-tour-order="3">Guardar notas</button>
             @endif

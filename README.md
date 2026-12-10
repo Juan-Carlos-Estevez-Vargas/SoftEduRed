@@ -99,6 +99,9 @@ Diagramas de arquitectura, modelo de datos y CI en
 - Cada ruta exige sesión y rol; cada persona ve solo los estudiantes que le corresponden.
 - Cabeceras de seguridad (CSP, HSTS, `X-Frame-Options`) y registro de auditoría de los accesos.
 - Autorización de datos personales con prueba (Ley 1581 de 2012); detalles en [docs/LEGAL.md](docs/LEGAL.md).
+- Contraseñas con Argon2id; teléfono, dirección y observaciones cifrados en la base; límites de peticiones por persona e IP.
+
+Funciona desde celulares de 320 px hasta escritorio, se puede instalar en la pantalla de inicio y carga rápido. Detalles en [docs/RENDIMIENTO.md](docs/RENDIMIENTO.md).
 
 Para producción mira [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). El estado de cada punto está en [docs/SEGURIDAD_OWASP.md](docs/SEGURIDAD_OWASP.md).
 Para reportar una vulnerabilidad, sigue la [política de seguridad](SECURITY.md).

@@ -129,9 +129,11 @@ return [
     |
     */
 
+    // En producción, el prefijo __Host- obliga a HTTPS, ruta / y sin dominio:
+    // otro subdominio no puede leer ni pisar la cookie de sesión.
     'cookie' => env(
         'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session'
+        (env('APP_ENV') === 'production' ? '__Host-' : '').Str::slug((string) env('APP_NAME', 'laravel')).'-session'
     ),
 
     /*

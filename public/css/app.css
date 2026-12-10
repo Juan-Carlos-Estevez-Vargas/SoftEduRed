@@ -49,3 +49,46 @@ button.enlace { background: none; border: 0; color: var(--acento); text-decorati
 .encabezado-institucion { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 img.logo { max-height: 5rem; width: auto; }
 @media print { .tour-caja, #tour-iniciar { display: none !important; } }
+
+/* ---- Todos los dispositivos ---- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, svg, video { max-width: 100%; height: auto; }
+select, input, textarea { max-width: 100%; }
+.marca { color: var(--texto); }
+header.barra { flex-wrap: wrap; gap: .75rem; position: relative; }
+.menu-boton { margin-top: 0; }
+.tabla { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: .5rem; }
+.tabla:focus-visible { outline-offset: 0; }
+.tabla table { min-width: 32rem; }
+td, th { overflow-wrap: anywhere; }
+code { overflow-wrap: anywhere; }
+
+/* Pantallas táctiles: objetivos de al menos 44 px. */
+@media (pointer: coarse) {
+  button, .boton, select, input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search] { min-height: 2.75rem; }
+  input[type=checkbox] { width: 1.5rem; height: 1.5rem; }
+  .menu a, .pie a { display: inline-block; padding: .5rem 0; }
+}
+
+/* Celulares y tabletas pequeñas. */
+@media (max-width: 47.99rem) {
+  header.barra { padding: .5rem 1rem; justify-content: space-between; }
+  .js .menu { display: none; }
+  .js .menu.abierto { display: flex; }
+  .menu { flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; }
+  .menu a { padding: .75rem 0; border-top: 1px solid var(--borde); }
+  .menu button, .menu form { margin-top: .5rem; width: 100%; }
+  .menu form button { width: 100%; }
+  main { margin: 1rem auto; }
+  .tarjeta { padding: 1.25rem; margin: 1rem auto; }
+  h1 { font-size: 1.5rem; }
+  .rejilla { grid-template-columns: 1fr; }
+}
+@media (min-width: 48rem) {
+  .menu-boton { display: none !important; }
+  header.barra .menu { flex: 1; }
+  header.barra .menu form { margin-left: auto; }
+}
+.rejilla > * { min-width: 0; }
+.rejilla select, .rejilla input { width: 100%; }
+fieldset { min-width: 0; }

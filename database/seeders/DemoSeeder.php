@@ -80,7 +80,7 @@ class DemoSeeder extends Seeder
             'name' => 'Segundo periodo', 'year' => $year, 'starts_on' => "{$year}-05-01", 'ends_on' => "{$year}-07-31", 'is_open' => true,
         ]);
 
-        foreach (CourseSubject::query()->with(['course.students', 'subject'])->get() as $courseSubject) {
+        foreach (CourseSubject::query()->with(['course.students', 'subject.teacher'])->get() as $courseSubject) {
             foreach ($courseSubject->course->students ?? [] as $student) {
                 Grade::query()->create([
                     'student_id' => $student->id,

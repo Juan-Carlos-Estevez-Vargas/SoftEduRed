@@ -25,6 +25,8 @@
     </p>
 </form>
 
+<div class="tabla" role="region" aria-label="Tabla (desliza para ver más)" tabindex="0">
+
 <table>
     <caption>{{ $logs->total() }} eventos</caption>
     <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Acción</th><th scope="col">Registro</th><th scope="col">Detalle</th></tr></thead>
@@ -42,5 +44,6 @@
         @endforelse
     </tbody>
 </table>
+</div>
 {{ $logs->links('partials.pagination') }}
 @endsection

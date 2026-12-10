@@ -44,7 +44,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/autorizacion', [ConsentController::class, 'store'])->name('consent.store');
     Route::get('/mis-datos', [MyDataController::class, 'show'])->name('my-data.show');
     Route::get('/mis-datos/descargar', [MyDataController::class, 'download'])
-        ->middleware('throttle:auth')
+        ->middleware('throttle:exports')
         ->name('my-data.download');
 });
 
@@ -53,7 +53,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/estudiantes/{student}/boletin', [StudentController::class, 'report'])->name('students.report');
 });
 
-Route::middleware(['auth', 'role:administrador,docente'])->group(function () {
+Route::middleware(['auth', 'role:administrador,docente', 'throttle:writes'])->group(function () {
     Route::get('/asistencia', [AttendanceController::class, 'index'])->name('attendance.index');
     Route::get('/asistencia/{courseSubject}', [AttendanceController::class, 'edit'])->name('attendance.edit');
     Route::put('/asistencia/{courseSubject}', [AttendanceController::class, 'update'])->name('attendance.update');
@@ -63,14 +63,14 @@ Route::middleware(['auth', 'role:administrador,docente'])->group(function () {
     Route::put('/notas/{courseSubject}/{period}', [GradeController::class, 'update'])->name('grades.update');
 });
 
-Route::middleware(['auth', 'role:administrador'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:administrador', 'throttle:writes'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('usuarios', UserController::class)->except('show')
         ->parameters(['usuarios' => 'user'])->names('users');
     Route::resource('asignaturas', SubjectController::class)->except('show')
         ->parameters(['asignaturas' => 'subject'])->names('subjects');
 
     Route::get('/auditoria', [AuditController::class, 'index'])->name('audit.index');
-    Route::get('/auditoria/exportar', [AuditController::class, 'export'])->middleware('throttle:auth')->name('audit.export');
+    Route::get('/auditoria/exportar', [AuditController::class, 'export'])->middleware('throttle:exports')->name('audit.export');
 
     Route::get('/institucion', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::put('/institucion', [SettingsController::class, 'update'])->name('settings.update');

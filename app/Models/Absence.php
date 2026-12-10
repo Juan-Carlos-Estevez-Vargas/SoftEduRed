@@ -26,6 +26,7 @@ class Absence extends Model
         return [
             'date' => 'date',
             'is_justified' => 'boolean',
+            'notes' => 'encrypted',
         ];
     }
 
