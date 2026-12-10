@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Models\Consent;
 use App\Models\DocumentType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -33,6 +34,22 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /** Por defecto la persona ya aceptó los documentos vigentes, para no repetirlo en cada prueba. */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            foreach (Consent::currentVersions() as $document => $version) {
+                $user->consents()->create(['document' => $document, 'version' => $version, 'accepted_at' => now()]);
+            }
+        });
+    }
+
+    /** Persona que todavía no ha aceptado nada. */
+    public function withoutConsent(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->consents()->delete());
     }
 
     public function unverified(): static

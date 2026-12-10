@@ -42,7 +42,8 @@ flowchart TB
   SH --> RL["Límite de intentos por IP y por cuenta"]
   RL --> CS["Token CSRF"]
   CS --> AU["Sesión: auth, cuenta activa, AuthenticateSession"]
-  AU --> RO["Rol de la ruta (middleware role:)"]
+  AU --> CO["Autorización de datos vigente (EnsureConsent)"]
+  CO --> RO["Rol de la ruta (middleware role:)"]
   RO --> PO["Política por fila (StudentPolicy, CourseSubjectPolicy, visibleTo)"]
   PO --> V["Validación en el servidor"]
   V --> ORM["Eloquent con parámetros"]
@@ -75,6 +76,7 @@ erDiagram
   students ||--o{ grades : "obtiene"
   users |o--o{ grades : "registra"
   users |o--o{ audit_logs : "hace"
+  users ||--o{ consents : "acepta"
 ```
 
 ## Asistencia y notas
@@ -110,6 +112,28 @@ sequenceDiagram
   S->>M: enlace para crear la contraseña
   U->>DB: audit_logs: admin.user.created
   Note over U: no deja desactivarse ni borrarse a sí mismo
+```
+
+## Autorización de datos personales
+
+```mermaid
+sequenceDiagram
+  actor P as Persona
+  participant M as EnsureConsent
+  participant A as /autorizacion
+  participant DB as Base de datos
+  P->>M: cualquier página con sesión
+  M->>DB: ¿aceptó la versión vigente de cada documento?
+  alt falta alguno
+    M-->>P: redirige a /autorizacion
+    P->>A: marca las casillas (desmarcadas por defecto)
+    A->>DB: consents: documento, versión, fecha, IP con hash
+    A->>DB: audit_logs: legal.consent.accepted
+    A-->>P: sigue a la página que pidió
+  else todo aceptado
+    M-->>P: deja pasar
+  end
+  Note over P,A: acudiente: también autoriza los datos de los menores a su cargo
 ```
 
 ## Integración y despliegue

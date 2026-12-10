@@ -13,6 +13,7 @@ Parte de `.env.example` y cambia estas:
 | `DB_*` | Usuario propio con permisos solo sobre la base | Mínimo privilegio |
 | `MAIL_*` | SMTP real | Enlaces de recuperación |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Claves del sitio en Cloudflare | Protección contra bots |
+| `LEGAL_CONTROLLER_NAME`, `LEGAL_CONTROLLER_ID`, `LEGAL_CONTROLLER_EMAIL`, `LEGAL_CONTROLLER_ADDRESS`, `LEGAL_CONTROLLER_PHONE` | Datos reales de la institución | Responsable en la política de datos (ver [LEGAL.md](LEGAL.md)) |
 | `SEED_ADMIN_PASSWORD` | Vacía | `DemoSeeder` no corre en producción |
 
 ## Pasos

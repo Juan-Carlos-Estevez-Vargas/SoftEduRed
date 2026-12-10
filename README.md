@@ -7,8 +7,8 @@
 
 > **Estado: en reconstrucción.** La app se está pasando a Laravel 13 por fases.
 > Ya están la base de datos, Docker, el CI, el acceso seguro (ingreso, roles,
-> recuperación por correo) y los módulos: administración, asistencia, notas y boletín.
-> Falta la fase 4 (política de datos personales y primera versión). El código anterior
+> recuperación por correo), los módulos (administración, asistencia, notas y boletín) y
+> la parte legal (política de datos, términos y autorización con prueba). El código anterior
 > está en [`legacy/`](legacy/README.md) solo como referencia.
 
 ## Contenido
@@ -32,6 +32,8 @@
 | Notas de 0,0 a 5,0 por periodo; un periodo cerrado ya no se edita | Docentes | Listo |
 | Ficha del estudiante y boletín imprimible por periodo | Acudientes, estudiantes, docentes | Listo |
 | Registro de las acciones de administración | Administración | Listo |
+| Política de datos (Ley 1581), términos y autorización con prueba | Todos | Listo |
+| Mis datos: ver y descargar los datos propios | Todos | Listo |
 | Inicio de sesión, roles y recuperación por correo | Todos | Listo |
 | Panel con los estudiantes que le tocan a cada persona | Todos | Listo |
 
@@ -91,6 +93,7 @@ Diagramas de arquitectura, modelo de datos y CI en
 - Contraseñas con hash, límite de intentos, Turnstile y recuperación por correo con token de un solo uso.
 - Cada ruta exige sesión y rol; cada persona ve solo los estudiantes que le corresponden.
 - Cabeceras de seguridad (CSP, HSTS, `X-Frame-Options`) y registro de auditoría de los accesos.
+- Autorización de datos personales con prueba (Ley 1581 de 2012); detalles en [docs/LEGAL.md](docs/LEGAL.md).
 
 Para producción mira [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). El estado de cada punto está en [docs/SEGURIDAD_OWASP.md](docs/SEGURIDAD_OWASP.md).
 Para reportar una vulnerabilidad, sigue la [política de seguridad](SECURITY.md).

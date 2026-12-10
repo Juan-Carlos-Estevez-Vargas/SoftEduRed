@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Legal\ConsentController;
+use App\Http\Controllers\Legal\MyDataController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\Teaching\AttendanceController;
@@ -14,6 +16,8 @@ use App\Http\Controllers\Teaching\GradeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'))->name('inicio');
+Route::view('/privacidad', 'legal.privacy')->name('legal.privacy');
+Route::view('/terminos', 'legal.terms')->name('legal.terms');
 
 Route::middleware(['guest', 'throttle:auth'])->group(function () {
     Route::get('/ingresar', [LoginController::class, 'create'])->name('login');
@@ -31,6 +35,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/salir/otros-dispositivos', [LoginController::class, 'destroyOthers'])
         ->middleware('throttle:auth')
         ->name('logout.others');
+
+    Route::get('/autorizacion', [ConsentController::class, 'create'])->name('consent.create');
+    Route::post('/autorizacion', [ConsentController::class, 'store'])->name('consent.store');
+    Route::get('/mis-datos', [MyDataController::class, 'show'])->name('my-data.show');
+    Route::get('/mis-datos/descargar', [MyDataController::class, 'download'])
+        ->middleware('throttle:auth')
+        ->name('my-data.download');
 });
 
 Route::middleware('auth')->group(function () {

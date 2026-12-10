@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -74,6 +75,42 @@ class User extends Authenticatable
             ->where('slug', $role->value)
             ->wherePivot('is_active', true)
             ->exists();
+    }
+
+    /** @return HasMany<Consent, $this> */
+    public function consents(): HasMany
+    {
+        return $this->hasMany(Consent::class);
+    }
+
+    /**
+     * Documentos que la persona debe aceptar según su rol: todos aceptan la
+     * política y los términos; un acudiente además autoriza el tratamiento de
+     * los datos de los estudiantes menores a su cargo.
+     *
+     * @return list<string>
+     */
+    public function requiredConsents(): array
+    {
+        $documents = [Consent::PRIVACY, Consent::TERMS];
+
+        if ($this->hasRole(RoleSlug::Attendant)) {
+            $documents[] = Consent::MINORS;
+        }
+
+        return $documents;
+    }
+
+    /** @return list<string> documentos que faltan por aceptar en su versión vigente */
+    public function pendingConsents(): array
+    {
+        $versions = Consent::currentVersions();
+        $accepted = $this->consents()->get(['document', 'version'])
+            ->filter(fn (Consent $c): bool => ($versions[$c->document] ?? null) === $c->version)
+            ->pluck('document')
+            ->all();
+
+        return array_values(array_diff($this->requiredConsents(), $accepted));
     }
 
     /** @return HasOne<Teacher, $this> */
