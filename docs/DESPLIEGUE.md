@@ -43,6 +43,17 @@ Programa las tareas diarias (borrar la auditoría vieja) con cron:
 Pon un proxy con TLS (Caddy, Nginx o el del proveedor) delante del contenedor
 y redirige todo HTTP a HTTPS.
 
+## Publicar una versión
+
+1. Con todo fusionado y el CI en verde, entra a **Actions → Release → Run workflow**.
+2. Deja la versión vacía para que se calcule desde los commits (`feat` sube la
+   menor, `fix` el parche y `!` la mayor), o escríbela (por ejemplo `1.1.0`).
+3. El flujo crea el tag `vX.Y.Z` y el release con las notas de los PR.
+4. Pasa lo nuevo de `[Sin publicar]` en el [CHANGELOG](../CHANGELOG.md) a la versión publicada.
+
+En cada colegio, actualizar es: bajar el tag nuevo, reconstruir la imagen y
+correr `php artisan migrate --force` (con una copia de la base antes).
+
 ## Vuelta atrás
 
 1. Vuelve a la imagen o al commit anterior y levanta de nuevo el contenedor.

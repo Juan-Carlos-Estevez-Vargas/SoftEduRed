@@ -3,14 +3,14 @@
 **Notas y asistencia para instituciones educativas: docentes, acudientes y estudiantes en un solo lugar.**
 
 [![CI](https://github.com/Juan-Carlos-Estevez-Vargas/SoftEduRed/actions/workflows/ci.yml/badge.svg)](https://github.com/Juan-Carlos-Estevez-Vargas/SoftEduRed/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Juan-Carlos-Estevez-Vargas/SoftEduRed)](https://github.com/Juan-Carlos-Estevez-Vargas/SoftEduRed/releases)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Juan-Carlos-Estevez-Vargas/SoftEduRed/badge)](https://scorecard.dev/viewer/?uri=github.com/Juan-Carlos-Estevez-Vargas/SoftEduRed)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
-> **Estado: en reconstrucción.** La app se está pasando a Laravel 13 por fases.
-> Ya están la base de datos, Docker, el CI, el acceso seguro (ingreso, roles,
-> recuperación por correo), los módulos (administración, asistencia, notas y boletín) y
-> la parte legal (política de datos, términos y autorización con prueba). Es un producto
-> genérico: cada colegio pone sus datos, su escudo y su escala de notas desde la app. El código anterior
-> está en [`legacy/`](legacy/README.md) solo como referencia.
+> **Versión 1.0.** SoftEduRed está reconstruido en Laravel 13 y listo para instalarse en
+> colegios: cada uno pone sus datos, su escudo y su escala de notas desde la app. Los
+> cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). El código anterior está en
+> [`legacy/`](legacy/README.md) solo como referencia.
 
 ## Contenido
 

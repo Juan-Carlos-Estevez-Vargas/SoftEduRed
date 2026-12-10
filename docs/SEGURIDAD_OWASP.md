@@ -30,6 +30,7 @@ El diagnóstico completo y el plan por fases están en el
 | Acciones fijadas por SHA | ✅ | `uses: accion@<sha> # vX` | `.github/workflows/` |
 | Auditoría de acciones de administración | ✅ | `audit_logs` guarda ingresos, fallos, bloqueos, cambios de contraseña, acciones de administración, notas y asistencia, con la IP con hash. Pantalla de consulta con filtros y exportación CSV protegida contra fórmulas; retención configurable | `AuditTest` |
 | Datos personales (Ley 1581) | ✅ | Política, términos, autorización con prueba en `consents`, descarga de los datos propios y registro en auditoría | `LegalTest`, [LEGAL.md](LEGAL.md) |
+| Puntaje del repo | ✅ | OpenSSF Scorecard en cada push a la rama principal y cada semana, con insignia en el README | `scorecard.yml` |
 
 ## Lo que se activa a mano
 
