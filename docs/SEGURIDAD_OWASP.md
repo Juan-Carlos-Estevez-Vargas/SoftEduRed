@@ -24,7 +24,7 @@ El diagnóstico completo y el plan por fases están en el
 | Cabeceras de seguridad | ✅ | CSP sin `unsafe-inline`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, `X-Robots-Tag` | `SecurityHeadersTest` |
 | Rate limiting | ✅ | 5 intentos por cuenta e IP por minuto en el ingreso; 20 por minuto por IP en las rutas de acceso | `AuthTest` |
 | Protección contra bots | ✅ | Cloudflare Turnstile en ingreso y recuperación, validado en el servidor (falla cerrado) | `AuthTest` |
-| Escanear dependencias | ✅ | Dependabot (acciones, Composer, Docker) + `composer audit` en CI | `dependabot.yml`, `ci.yml` |
+| Escanear dependencias | ✅ | Dependabot (acciones, Composer, Docker, Compose) con espera de 7 días y solo versiones soportadas (PHP 8.3 a 8.5, MariaDB 11, sin saltos mayores) + `composer audit` en CI | `dependabot.yml`, `ci.yml` |
 | Análisis de código | ✅ | Semgrep (`p/php`, `p/owasp-top-ten`) en cada PR, Larastan nivel 8 | `ci.yml` |
 | Mínimo privilegio | 🟡 | CI con `contents: read`; la base aún se documenta con usuario propio, no `root` | `ci.yml` |
 | Acciones fijadas por SHA | ✅ | `uses: accion@<sha> # vX` | `.github/workflows/` |

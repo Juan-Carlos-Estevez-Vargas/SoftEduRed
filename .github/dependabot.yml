@@ -2,6 +2,14 @@
 # Docker tiene una versión nueva o un arreglo de seguridad (OWASP A06).
 # cooldown: espera 7 días antes de proponer una versión recién publicada,
 # por si resulta maliciosa o inestable.
+#
+# Compatibilidad: Dependabot no sabe qué versiones soporta el proyecto, así que
+# aquí se ignoran las que se salen de lo soportado. Al subir de versión a mano,
+# actualizar también estas reglas, el Dockerfile, el CI (php-version) y el README.
+#   - PHP: Laravel 13 soporta PHP 8.3 a 8.5. Se ignora 8.6 o más nueva.
+#   - MariaDB: se queda en la rama LTS 11.x; un cambio de versión mayor se hace a mano.
+#   - Composer: las versiones mayores (Laravel 14, Pest 5...) se hacen a mano
+#     con su guía de actualización; Dependabot solo propone menores y parches.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -13,19 +21,37 @@ updates:
     groups:
       acciones:
         patterns: ["*"]
+
   - package-ecosystem: composer
     directory: /
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       dependencias:
         patterns: ["*"]
         update-types: [minor, patch]
+
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: monthly
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: php
+        versions: [">= 8.6"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: mariadb
+        update-types: ["version-update:semver-major"]
