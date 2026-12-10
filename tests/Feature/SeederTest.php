@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Enums\RoleSlug;
+use App\Models\AcademicPeriod;
 use App\Models\DocumentType;
+use App\Models\Grade;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\CatalogSeeder;
@@ -31,7 +33,10 @@ it('crea el administrador de prueba con contraseña cifrada', function () {
 
     expect($admin->password)->not->toBe('clave-de-prueba-123')
         ->and(password_verify('clave-de-prueba-123', $admin->password))->toBeTrue()
-        ->and($admin->hasRole(RoleSlug::Administrator))->toBeTrue();
+        ->and($admin->hasRole(RoleSlug::Administrator))->toBeTrue()
+        ->and(AcademicPeriod::query()->where('is_open', true)->count())->toBe(1)
+        ->and(Grade::query()->count())->toBeGreaterThan(0)
+        ->and(Grade::query()->where('score', '>', Grade::MAX)->exists())->toBeFalse();
 });
 
 it('no crea datos de prueba en producción', function () {

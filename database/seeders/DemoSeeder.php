@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\RoleSlug;
+use App\Models\Absence;
+use App\Models\AcademicPeriod;
 use App\Models\Attendant;
 use App\Models\Course;
+use App\Models\CourseSubject;
 use App\Models\DocumentType;
+use App\Models\Grade;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\Subject;
@@ -59,6 +63,41 @@ class DemoSeeder extends Seeder
                     'attendant_id' => $attendant->id,
                     'course_id' => $course->id,
                 ]);
+            }
+        }
+
+        $this->gradesAndAbsences();
+    }
+
+    /** Dos periodos (uno cerrado con notas y uno abierto) y algunas inasistencias. */
+    private function gradesAndAbsences(): void
+    {
+        $year = (int) now()->year;
+        $closed = AcademicPeriod::query()->create([
+            'name' => 'Primer periodo', 'year' => $year, 'starts_on' => "{$year}-02-01", 'ends_on' => "{$year}-04-30", 'is_open' => false,
+        ]);
+        AcademicPeriod::query()->create([
+            'name' => 'Segundo periodo', 'year' => $year, 'starts_on' => "{$year}-05-01", 'ends_on' => "{$year}-07-31", 'is_open' => true,
+        ]);
+
+        foreach (CourseSubject::query()->with(['course.students', 'subject'])->get() as $courseSubject) {
+            foreach ($courseSubject->course->students ?? [] as $student) {
+                Grade::query()->create([
+                    'student_id' => $student->id,
+                    'course_subject_id' => $courseSubject->id,
+                    'academic_period_id' => $closed->id,
+                    'score' => fake()->randomFloat(1, 1, 5),
+                    'recorded_by' => $courseSubject->subject?->teacher?->user_id,
+                ]);
+
+                if (fake()->boolean(20)) {
+                    Absence::query()->create([
+                        'student_id' => $student->id,
+                        'course_subject_id' => $courseSubject->id,
+                        'date' => "{$year}-03-".str_pad((string) fake()->numberBetween(1, 28), 2, '0', STR_PAD_LEFT),
+                        'is_justified' => fake()->boolean(),
+                    ]);
+                }
             }
         }
     }

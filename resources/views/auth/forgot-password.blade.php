@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
+@section('inline_errors', '1')
 @section('title', 'Recuperar contraseña')
 
 @section('content')
     <div class="tarjeta">
         <h1>Recuperar contraseña</h1>
         <p>Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>
-        @include('partials.status')
         <form method="POST" action="{{ route('password.email') }}" novalidate>
             @csrf
             <label for="email">Correo</label>

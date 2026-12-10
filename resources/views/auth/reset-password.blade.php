@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+@section('inline_errors', '1')
 @section('title', 'Nueva contraseña')
 
 @section('content')

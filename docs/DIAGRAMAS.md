@@ -43,7 +43,7 @@ flowchart TB
   RL --> CS["Token CSRF"]
   CS --> AU["Sesión: auth, cuenta activa, AuthenticateSession"]
   AU --> RO["Rol de la ruta (middleware role:)"]
-  RO --> PO["Política por fila (StudentPolicy, visibleTo)"]
+  RO --> PO["Política por fila (StudentPolicy, CourseSubjectPolicy, visibleTo)"]
   PO --> V["Validación en el servidor"]
   V --> ORM["Eloquent con parámetros"]
   ORM --> DB[("MariaDB")]
@@ -70,7 +70,46 @@ erDiagram
   course_subject ||--o{ absences : ""
   students ||--o{ absences : "falta a"
   users |o--o{ absences : "registra"
+  academic_periods ||--o{ grades : "agrupa"
+  course_subject ||--o{ grades : ""
+  students ||--o{ grades : "obtiene"
+  users |o--o{ grades : "registra"
   users |o--o{ audit_logs : "hace"
+```
+
+## Asistencia y notas
+
+```mermaid
+sequenceDiagram
+  actor D as Docente
+  participant R as /asistencia · /notas
+  participant P as CourseSubjectPolicy
+  participant DB as Base de datos
+  D->>R: escoge su asignatura y el curso
+  R->>P: ¿la dicta? (o es administración)
+  P-->>R: sí / 403
+  D->>R: fecha y faltas · o notas del periodo
+  R->>R: valida: fecha no futura · nota 0,0–5,0 con un decimal · periodo abierto
+  R->>R: descarta estudiantes que no son del curso
+  R->>DB: guarda en una transacción (registrado por = docente de la sesión)
+  R-->>D: resumen de lo guardado
+```
+
+## Administración de usuarios
+
+```mermaid
+sequenceDiagram
+  actor A as Administración
+  participant U as /admin/usuarios
+  participant S as UserRegistrar
+  participant DB as Base de datos
+  participant M as Correo
+  A->>U: datos de la persona + rol (sin contraseña)
+  U->>S: valida y crea en una transacción
+  S->>DB: usuario con contraseña aleatoria + rol + perfil (docente, acudiente o estudiante)
+  S->>M: enlace para crear la contraseña
+  U->>DB: audit_logs: admin.user.created
+  Note over U: no deja desactivarse ni borrarse a sí mismo
 ```
 
 ## Integración y despliegue

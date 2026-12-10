@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
+@section('inline_errors', '1')
 @section('title', 'Panel')
 
 @section('content')
     <h1>Hola, {{ $user->first_name }}</h1>
     <p>Roles: {{ $roles->pluck('name')->join(', ') ?: 'ninguno' }}</p>
-    @include('partials.status')
 
     <section class="tarjeta ancha" aria-labelledby="estudiantes">
         <h2 id="estudiantes">Estudiantes</h2>
@@ -16,7 +16,7 @@
                 <thead><tr><th scope="col">Nombre</th><th scope="col">Curso</th></tr></thead>
                 <tbody>
                     @foreach ($students as $student)
-                        <tr><td>{{ $student->user?->fullName() }}</td><td>{{ $student->course?->name ?? 'Sin curso' }}</td></tr>
+                        <tr><td><a href="{{ route('students.show', $student) }}">{{ $student->user?->fullName() }}</a></td><td>{{ $student->course?->name ?? 'Sin curso' }}</td></tr>
                     @endforeach
                 </tbody>
             </table>
