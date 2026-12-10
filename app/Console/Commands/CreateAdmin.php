@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Enums\RoleSlug;
 use App\Models\DocumentType;
 use App\Services\UserRegistrar;
+use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
@@ -61,7 +62,13 @@ class CreateAdmin extends Command
         }
 
         $user = $registrar->create([...$data, 'document_type_id' => $type->id], RoleSlug::Administrator, []);
-        $token = Password::broker()->createToken($user);
+        $broker = Password::broker();
+        $token = $broker instanceof PasswordBroker ? $broker->createToken($user) : null;
+        if ($token === null) {
+            $this->info("Cuenta {$user->username} creada. Le llegó un correo para crear la contraseña.");
+
+            return self::SUCCESS;
+        }
 
         $this->info("Cuenta {$user->username} creada.");
         $this->line('Enlace para crear la contraseña (sirve una vez, vence en 60 minutos y reemplaza al que llegó por correo):');
