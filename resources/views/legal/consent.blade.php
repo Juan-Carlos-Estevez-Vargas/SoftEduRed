@@ -18,7 +18,7 @@
                 <label for="accept-{{ $document }}">
                     @switch($document)
                         @case('privacy')
-                            Autorizo a {{ config('legal.controller.name') }} a tratar mis datos personales según la
+                            Autorizo a {{ $institution->name() }} a tratar mis datos personales según la
                             <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener">política de tratamiento de datos</a>.
                             @break
                         @case('terms')

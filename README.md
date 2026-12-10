@@ -8,7 +8,8 @@
 > **Estado: en reconstrucción.** La app se está pasando a Laravel 13 por fases.
 > Ya están la base de datos, Docker, el CI, el acceso seguro (ingreso, roles,
 > recuperación por correo), los módulos (administración, asistencia, notas y boletín) y
-> la parte legal (política de datos, términos y autorización con prueba). El código anterior
+> la parte legal (política de datos, términos y autorización con prueba). Es un producto
+> genérico: cada colegio pone sus datos, su escudo y su escala de notas desde la app. El código anterior
 > está en [`legacy/`](legacy/README.md) solo como referencia.
 
 ## Contenido
@@ -34,6 +35,9 @@
 | Registro de las acciones de administración | Administración | Listo |
 | Política de datos (Ley 1581), términos y autorización con prueba | Todos | Listo |
 | Mis datos: ver y descargar los datos propios | Todos | Listo |
+| Configuración de la institución: nombre, NIT, contacto, escudo y escala de notas | Administración | Listo |
+| Auditoría: consulta con filtros, exportación CSV y retención | Administración | Listo |
+| Tutorial guiado en cada pantalla, según el rol | Todos | Listo |
 | Inicio de sesión, roles y recuperación por correo | Todos | Listo |
 | Panel con los estudiantes que le tocan a cada persona | Todos | Listo |
 
@@ -80,13 +84,14 @@ php artisan serve
 | `vendor/bin/pint` | Da formato al código |
 | `vendor/bin/phpstan analyse` | Revisa los tipos con Larastan |
 | `php artisan migrate:fresh --seed` | Rehace la base con datos de prueba |
+| `php artisan softedured:crear-admin usuario correo` | Crea la primera cuenta de administración de un colegio |
 | `node scripts/check-secrets.mjs --history` | Busca claves en el repo y en el historial |
 
 ## Arquitectura
 
 Diagramas de arquitectura, modelo de datos y CI en
 [docs/DIAGRAMAS.md](docs/DIAGRAMAS.md). La razón para pasar a Laravel está en
-[docs/adr/0001-migrar-a-laravel.md](docs/adr/0001-migrar-a-laravel.md).
+[docs/adr/0001-migrar-a-laravel.md](docs/adr/0001-migrar-a-laravel.md) y la de que cada colegio lo configure desde la app en [docs/adr/0003-producto-configurable-por-institucion.md](docs/adr/0003-producto-configurable-por-institucion.md).
 
 ## Seguridad
 

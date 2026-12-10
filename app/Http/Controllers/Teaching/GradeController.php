@@ -9,6 +9,8 @@ use App\Models\AcademicPeriod;
 use App\Models\CourseSubject;
 use App\Models\Grade;
 use App\Models\User;
+use App\Services\AuditLogger;
+use App\Support\Institution;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -56,9 +58,10 @@ class GradeController extends Controller
             return back()->withErrors(['period' => 'El periodo está cerrado: no se pueden cambiar las notas.']);
         }
 
+        $scale = app(Institution::class);
         $data = $request->validate([
             'scores' => ['array'],
-            'scores.*' => ['nullable', 'numeric', 'between:'.Grade::MIN.','.Grade::MAX, 'decimal:0,1'],
+            'scores.*' => ['nullable', 'numeric', 'between:'.$scale->gradeMin().','.$scale->gradeMax(), 'decimal:0,1'],
             'observations' => ['array'],
             'observations.*' => ['nullable', 'string', 'max:255'],
         ]);
@@ -83,6 +86,8 @@ class GradeController extends Controller
                 $saved++;
             }
         });
+
+        app(AuditLogger::class)->log('teaching.grades.saved', $request->user()?->id, $courseSubject, ['period' => $period->id, 'saved' => $saved]);
 
         return redirect()
             ->route('grades.edit', ['courseSubject' => $courseSubject, 'periodo' => $period->id])

@@ -8,7 +8,7 @@
     <p>Versión {{ config('legal.terms_version') }}.</p>
 
     <h2>1. Qué es</h2>
-    <p>{{ config('app.name') }} es la plataforma de {{ config('legal.controller.name') }} para registrar y consultar notas y asistencia.</p>
+    <p>{{ config('app.name') }} es la plataforma de {{ $institution->name() }} para registrar y consultar notas y asistencia.</p>
 
     <h2>2. Cuentas</h2>
     <ul>
@@ -31,6 +31,6 @@
     <p>La plataforma puede tener pausas por mantenimiento. Las notas oficiales son las que la institución entrega en sus boletines.</p>
 
     <h2>6. Cierre de la cuenta</h2>
-    <p>Para cerrar tu cuenta o pedir que se borren tus datos, escribe a <a href="mailto:{{ config('legal.controller.email') }}">{{ config('legal.controller.email') }}</a>.</p>
+    <p>Para cerrar tu cuenta o pedir que se borren tus datos, escribe a <a href="mailto:{{ $institution->email() }}">{{ $institution->email() }}</a>.</p>
 </article>
 @endsection

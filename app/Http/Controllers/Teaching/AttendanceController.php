@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Absence;
 use App\Models\CourseSubject;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -81,6 +82,8 @@ class AttendanceController extends Controller
                 $absence->fill(['is_justified' => in_array($studentId, $justified, true), 'recorded_by' => $request->user()?->id])->save();
             }
         });
+
+        app(AuditLogger::class)->log('teaching.attendance.saved', $request->user()?->id, $courseSubject, ['date' => $date, 'absent' => $absent->count()]);
 
         return redirect()
             ->route('attendance.edit', ['courseSubject' => $courseSubject, 'fecha' => $date])

@@ -5,9 +5,9 @@
 @section('content')
     <div class="acciones">
         <h1>Usuarios</h1>
-        <a class="boton" href="{{ route('admin.users.create') }}">Agregar usuario</a>
+        <a class="boton" href="{{ route('admin.users.create') }}" data-tour="Agrega una persona con su rol. No escribes contraseña: le llega un correo para crearla." data-tour-order="1">Agregar usuario</a>
     </div>
-    <form method="GET" action="{{ route('admin.users.index') }}" class="acciones" role="search">
+    <form method="GET" action="{{ route('admin.users.index') }}" class="acciones" role="search" data-tour="Busca por nombre, documento o usuario, o filtra por rol." data-tour-order="2">
         <label for="q">Buscar</label>
         <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Nombre, usuario o documento">
         <label for="rol">Rol</label>

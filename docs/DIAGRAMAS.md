@@ -77,6 +77,10 @@ erDiagram
   users |o--o{ grades : "registra"
   users |o--o{ audit_logs : "hace"
   users ||--o{ consents : "acepta"
+  settings {
+    string key PK
+    text value
+  }
 ```
 
 ## Asistencia y notas
@@ -134,6 +138,30 @@ sequenceDiagram
     M-->>P: deja pasar
   end
   Note over P,A: acudiente: también autoriza los datos de los menores a su cargo
+```
+
+## Instalación en un colegio nuevo
+
+```mermaid
+flowchart LR
+  I["Instalar<br/>(Docker + migrate)"] --> C["CatalogSeeder<br/>tipos de documento, roles"]
+  C --> A["softedured:crear-admin<br/>enlace para la contraseña"]
+  A --> S["Institución<br/>nombre, NIT, correo, escudo, escala"]
+  S --> K["Catálogos<br/>cursos y periodos"]
+  K --> U["Usuarios y asignaturas"]
+  U --> T["Docentes registran<br/>asistencia y notas"]
+  T --> L["Tutorial guiado<br/>en cada pantalla"]
+```
+
+## Auditoría
+
+```mermaid
+flowchart LR
+  E["Ingreso, cambios de administración,<br/>notas, asistencia, autorizaciones"] --> AL["AuditLogger<br/>IP con hash"]
+  AL --> DB[("audit_logs")]
+  DB --> V["/admin/auditoria<br/>filtros por acción, usuario y fecha"]
+  V --> X["CSV sin fórmulas<br/>(la exportación también queda registrada)"]
+  DB --> P["model:prune diario<br/>borra lo más viejo que AUDIT_RETENTION_DAYS"]
 ```
 
 ## Integración y despliegue

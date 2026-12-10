@@ -41,3 +41,11 @@ nav.paginas { margin-top: 1rem; }
 .ficha dd { margin: 0; }
 input[type=checkbox] { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
 @media print { .pie { display: none !important; } }
+.tour-caja { position: absolute; z-index: 50; background: var(--fondo); color: var(--texto); border: 2px solid var(--acento); border-radius: .5rem; padding: 1rem; box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .25); }
+.tour-caja[hidden] { display: none; }
+.tour-titulo { font-weight: 600; margin-top: 0; }
+.tour-foco { outline: 3px solid var(--acento) !important; outline-offset: 4px; border-radius: .25rem; }
+button.enlace { background: none; border: 0; color: var(--acento); text-decoration: underline; padding: 0; }
+.encabezado-institucion { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+img.logo { max-height: 5rem; width: auto; }
+@media print { .tour-caja, #tour-iniciar { display: none !important; } }

@@ -3,17 +3,16 @@
 @section('title', 'Política de tratamiento de datos')
 
 @section('content')
-@php($c = config('legal.controller'))
 <article class="legal">
     <h1>Política de tratamiento de datos personales</h1>
     <p>Versión {{ config('legal.privacy_version') }}. Cumple la Ley 1581 de 2012 y el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015).</p>
 
     <h2>1. Responsable</h2>
     <p>
-        {{ $c['name'] }}@if ($c['id']), NIT {{ $c['id'] }}@endif.
-        Correo: <a href="mailto:{{ $c['email'] }}">{{ $c['email'] }}</a>.
-        @if ($c['address']) Dirección: {{ $c['address'] }}. @endif
-        @if ($c['phone']) Teléfono: {{ $c['phone'] }}. @endif
+        {{ $institution->name() }}@if ($institution->get('nit')), NIT {{ $institution->get('nit') }}@endif.
+        Correo: <a href="mailto:{{ $institution->email() }}">{{ $institution->email() }}</a>.
+        @if ($institution->get('address')) Dirección: {{ $institution->get('address') }}@if ($institution->get('city')), {{ $institution->get('city') }}@endif. @endif
+        @if ($institution->get('phone')) Teléfono: {{ $institution->get('phone') }}. @endif
     </p>
 
     <h2>2. Qué datos tratamos</h2>
@@ -45,7 +44,7 @@
     <p>Tienes derecho a conocer, actualizar, corregir y pedir que se borren tus datos, a pedir prueba de tu autorización, a saber cómo se usan, a revocar la autorización y a quejarte ante la Superintendencia de Industria y Comercio.</p>
     <ul>
         <li>En <strong>Mis datos</strong> puedes ver y descargar tus datos.</li>
-        <li>Para corregirlos, borrarlos o revocar la autorización, escribe a <a href="mailto:{{ $c['email'] }}">{{ $c['email'] }}</a>.</li>
+        <li>Para corregirlos, borrarlos o revocar la autorización, escribe a <a href="mailto:{{ $institution->email() }}">{{ $institution->email() }}</a>.</li>
         <li>Las consultas se responden en máximo 10 días hábiles y los reclamos en máximo 15 días hábiles.</li>
     </ul>
 

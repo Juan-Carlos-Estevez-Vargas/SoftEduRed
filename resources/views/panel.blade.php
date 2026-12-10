@@ -7,7 +7,7 @@
     <h1>Hola, {{ $user->first_name }}</h1>
     <p>Roles: {{ $roles->pluck('name')->join(', ') ?: 'ninguno' }}</p>
 
-    <section class="tarjeta ancha" aria-labelledby="estudiantes">
+    <section class="tarjeta ancha" aria-labelledby="estudiantes" data-tour="Aquí ves solo los estudiantes que te corresponden. Toca un nombre para ver sus notas e inasistencias." data-tour-order="11">
         <h2 id="estudiantes">Estudiantes</h2>
         @if ($students->isEmpty())
             <p>No tienes estudiantes a cargo.</p>
@@ -23,7 +23,7 @@
         @endif
     </section>
 
-    <section class="tarjeta ancha" aria-labelledby="seguridad">
+    <section class="tarjeta ancha" aria-labelledby="seguridad" data-tour="Si dejaste la sesión abierta en otro equipo, ciérrala desde aquí." data-tour-order="12">
         <h2 id="seguridad">Seguridad de la cuenta</h2>
         <p>Si dejaste la sesión abierta en otro equipo, ciérrala desde aquí.</p>
         <form method="POST" action="{{ route('logout.others') }}" novalidate>
