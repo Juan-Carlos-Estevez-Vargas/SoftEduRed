@@ -6,6 +6,7 @@ it('muestra la página de inicio en español y sin indexar', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('<html lang="es">', escape: false)
+        ->assertSee(route('login'))
         ->assertSee('noindex', escape: false);
 });
 

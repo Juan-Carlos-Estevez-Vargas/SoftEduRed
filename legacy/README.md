@@ -11,7 +11,7 @@ esquema nuevo está en `database/migrations/`.
 
 | Módulo anterior | Reemplazo | Estado |
 | --- | --- | --- |
-| `Login/`, `services/loginService.php` | Autenticación de Laravel (fase 2) | Pendiente |
+| `Login/`, `services/loginService.php`, `controllers/loginController.php` | `LoginController`, `PasswordResetController` | Listo: se puede borrar |
 | `persistence/DocumentTypeDAO.php`, `GenderDAO.php`, `RelationshipDAO.php`, `RoleDAO.php` | `app/Models/` + `CatalogSeeder` | Modelo listo, pantallas pendientes |
 | `persistence/CourseDAO.php`, `SubjectDAO.php`, `SubjectHasCourseDAO.php` | `Course`, `Subject`, `CourseSubject` | Modelo listo, pantallas pendientes |
 | `persistence/User*DAO.php`, `RoleHasUserDAO.php` | `User`, `Teacher`, `Attendant`, `Student`, `role_user` | Modelo listo, pantallas pendientes |

@@ -1,0 +1,41 @@
+# Despliegue
+
+## Variables de producción
+
+Parte de `.env.example` y cambia estas:
+
+| Variable | Valor en producción | Por qué |
+| --- | --- | --- |
+| `APP_ENV` | `production` | Activa HTTPS forzado, cookie `Secure` y el rechazo de contraseñas filtradas |
+| `APP_DEBUG` | `false` | No mostrar trazas a nadie |
+| `APP_KEY` | `php artisan key:generate --show` | Cifra sesiones y el hash de IP de la auditoría |
+| `APP_URL` | `https://...` | Enlaces de los correos |
+| `DB_*` | Usuario propio con permisos solo sobre la base | Mínimo privilegio |
+| `MAIL_*` | SMTP real | Enlaces de recuperación |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Claves del sitio en Cloudflare | Protección contra bots |
+| `SEED_ADMIN_PASSWORD` | Vacía | `DemoSeeder` no corre en producción |
+
+## Pasos
+
+```bash
+docker compose build app
+docker compose up -d
+docker compose exec app php artisan migrate --force
+docker compose exec app php artisan db:seed --class=CatalogSeeder --force
+docker compose exec app php artisan config:cache
+docker compose exec app php artisan route:cache
+```
+
+Pon un proxy con TLS (Caddy, Nginx o el del proveedor) delante del contenedor
+y redirige todo HTTP a HTTPS.
+
+## Vuelta atrás
+
+1. Vuelve a la imagen o al commit anterior y levanta de nuevo el contenedor.
+2. Si la versión nueva trajo migraciones, `php artisan migrate:rollback --step=N`
+   con N = número de migraciones nuevas. Antes, saca una copia de la base.
+
+## Copias de seguridad
+
+Programa un `mariadb-dump` diario fuera del servidor y prueba restaurarlo al
+menos una vez por periodo académico.

@@ -6,33 +6,34 @@ El diagnóstico completo y el plan por fases están en el
 
 | Punto | Estado | Cómo se cumple / qué falta | Prueba |
 | --- | --- | --- | --- |
-| Ocultar API keys | 🟡 | Claves de reCAPTCHA y base de datos en `.env`; falta rotar la clave expuesta | CI (`check-secrets`) |
+| Ocultar API keys | 🟡 | Claves en `.env` (Turnstile, base de datos); falta rotar la clave vieja de reCAPTCHA | CI (`check-secrets`) |
 | Eliminar secretos de git | 🟡 | `.env` ignorado y buscador en CI; la clave vieja sigue en el historial | CI |
-| Autorización por fila y por rol | ❌ | Roles listos en la base (`role_user`); faltan middleware y políticas (fase 2) | |
+| Autorización por fila y por rol | ✅ | Middleware `role:` por ruta; `Student::visibleTo()` y `StudentPolicy`: un acudiente ve solo a sus estudiantes, un docente solo a los de sus cursos | `AuthorizationTest` |
 | Bloquear manipulación de campos | ❌ | | |
-| Proteger sesión y cookies | ❌ | | |
-| Hashear contraseñas | 🟡 | El modelo `User` las guarda con hash (`'password' => 'hashed'`); falta el inicio de sesión nuevo | `SeederTest` |
+| Proteger sesión y cookies | ✅ | Sesión cifrada, `HttpOnly`, `SameSite=Lax`, `Secure` en producción, 60 min, ID nuevo al entrar, `AuthenticateSession` y cierre en otros dispositivos | `AuthTest` |
+| Hashear contraseñas | ✅ | Hash de Laravel (bcrypt, rehash al entrar); mínimo 10 caracteres con letras y números; en producción, rechazo de contraseñas filtradas | `AuthTest`, `PasswordResetTest` |
 | Parametrizar queries | 🟡 | El código nuevo usa Eloquent; el código de `legacy/` (que no se despliega) sigue concatenando | Semgrep en CI |
-| Tokens CSRF en formularios | ❌ | Borrados por GET sin token | |
-| Control de acceso en cada ruta | ❌ | | |
-| Recuperación de cuenta segura | ❌ | Pregunta de seguridad en texto plano | |
+| Tokens CSRF en formularios | ✅ | `@csrf` en cada formulario; cerrar sesión solo por POST | `SecurityHeadersTest` |
+| Control de acceso en cada ruta | ✅ | Grupos `auth` y `guest`; cuentas inactivas o sin rol no entran y se expulsan | `AuthTest` |
+| Recuperación de cuenta segura | ✅ | Enlace por correo con token de un solo uso que vence en 60 min; misma respuesta exista o no el correo | `PasswordResetTest` |
 | Errores sin detalles internos | 🟡 | Laravel con `APP_DEBUG=false` y `display_errors=Off` en Docker | `docker/php.ini` |
-| Validar inputs | ❌ | | |
-| Sanitizar contenido | 🟡 | Blade escapa por defecto en las vistas nuevas | |
+| Validar inputs | 🟡 | Validación en el servidor en todos los formularios de acceso; faltan los módulos | `AuthTest` |
+| Sanitizar contenido | ✅ | Blade escapa toda la salida; ninguna vista usa `{!! !!}` | |
 | Restringir archivos | ➖ | La subida de foto está desactivada | |
-| Forzar HTTPS | ❌ | | |
-| Cabeceras de seguridad | ❌ | | |
-| Rate limiting | ❌ | | |
-| Protección contra bots | 🟡 | reCAPTCHA v3 en el login | |
+| Forzar HTTPS | 🟡 | `URL::forceScheme('https')` y HSTS en producción; falta la redirección en el servidor web | `SecurityHeadersTest` |
+| Cabeceras de seguridad | ✅ | CSP sin `unsafe-inline`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, `X-Robots-Tag` | `SecurityHeadersTest` |
+| Rate limiting | ✅ | 5 intentos por cuenta e IP por minuto en el ingreso; 20 por minuto por IP en las rutas de acceso | `AuthTest` |
+| Protección contra bots | ✅ | Cloudflare Turnstile en ingreso y recuperación, validado en el servidor (falla cerrado) | `AuthTest` |
 | Escanear dependencias | ✅ | Dependabot (acciones, Composer, Docker) + `composer audit` en CI | `dependabot.yml`, `ci.yml` |
 | Análisis de código | ✅ | Semgrep (`p/php`, `p/owasp-top-ten`) en cada PR, Larastan nivel 8 | `ci.yml` |
 | Mínimo privilegio | 🟡 | CI con `contents: read`; la base aún se documenta con usuario propio, no `root` | `ci.yml` |
 | Acciones fijadas por SHA | ✅ | `uses: accion@<sha> # vX` | `.github/workflows/` |
-| Auditoría de acciones de administración | ❌ | | |
+| Auditoría de acciones de administración | 🟡 | `audit_logs` guarda ingresos, fallos, bloqueos y cambios de contraseña con la IP cifrada con hash; faltan las acciones de los módulos | `AuthTest` |
 
 ## Lo que se activa a mano
 
-- Borrar o rotar la clave secreta de reCAPTCHA expuesta.
+- Borrar la clave secreta de reCAPTCHA expuesta (la app ya usa Turnstile).
+- Crear el sitio en Cloudflare Turnstile y poner `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` en el servidor.
 - GitHub → Settings → Code security: Secret scanning, Push protection, Dependabot alerts, Private vulnerability reporting.
 - GitHub → Settings → Rules: rama principal protegida (PR obligatorio, CI en verde, sin force push).
 - 2FA en GitHub y en cada proveedor.
