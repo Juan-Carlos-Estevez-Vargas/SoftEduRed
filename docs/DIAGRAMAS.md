@@ -123,5 +123,5 @@ flowchart LR
   CI -- "verde" --> M["Squash merge"]
   SG -- "sin hallazgos" --> M
   DK -- "construye" --> M
-  DB["Dependabot<br/>(acciones, Composer, Docker)"] -. "PR de dependencias" .-> PR
+  DB["Dependabot<br/>(acciones, Composer, Docker, Compose)<br/>solo versiones soportadas"] -. "PR de dependencias" .-> PR
 ```

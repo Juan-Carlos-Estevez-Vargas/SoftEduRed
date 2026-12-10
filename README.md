@@ -60,7 +60,7 @@ La app queda en <http://localhost:8080> (ingreso en `/ingresar`) y los correos d
 <http://localhost:8025>. `migrate --seed` crea el usuario `admin` e imprime su
 contraseña (o usa `SEED_ADMIN_PASSWORD`).
 
-Sin Docker necesitas PHP 8.3 o superior, Composer y MariaDB o MySQL:
+Sin Docker necesitas PHP 8.3, 8.4 o 8.5 (las que soporta Laravel 13), Composer y MariaDB o MySQL:
 
 ```bash
 composer install
