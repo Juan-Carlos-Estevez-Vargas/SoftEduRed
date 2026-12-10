@@ -176,4 +176,7 @@ flowchart LR
   SG -- "sin hallazgos" --> M
   DK -- "construye" --> M
   DB["Dependabot<br/>(acciones, Composer, Docker, Compose)<br/>solo versiones soportadas"] -. "PR de dependencias" .-> PR
+  M --> SC["Scorecard<br/>puntaje del repo"]
+  M --> R["Release (Run workflow)<br/>versión desde los commits<br/>tag vX.Y.Z + notas"]
+  R --> D["Instalar o actualizar<br/>en cada colegio"]
 ```
