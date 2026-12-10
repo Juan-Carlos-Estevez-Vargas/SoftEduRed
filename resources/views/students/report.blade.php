@@ -15,6 +15,16 @@
     </form>
 
     <article class="tarjeta ancha">
+        <header class="encabezado-institucion">
+            @if ($institution->logoPath())
+                <img src="{{ route('institution.logo') }}" alt="Escudo de {{ $institution->name() }}" class="logo">
+            @endif
+            <div>
+                <strong>{{ $institution->name() }}</strong>
+                @if ($institution->get('nit'))<br>NIT {{ $institution->get('nit') }}@endif
+                @if ($institution->get('city'))<br>{{ $institution->get('city') }}@endif
+            </div>
+        </header>
         <h1>Boletín · {{ $period->label() }}</h1>
         <p><strong>{{ $student->user?->fullName() }}</strong> · {{ $student->user?->documentType?->code }} {{ $student->user?->document_number }} · Curso {{ $student->course?->name ?? '—' }}</p>
         <table>
@@ -23,7 +33,7 @@
                 @forelse ($grades as $grade)
                     <tr>
                         <td>{{ $grade->courseSubject?->subject?->name }}</td>
-                        <td>{{ number_format($grade->score, 1, ',', '') }}</td>
+                        <td>{{ $institution->formatScore($grade->score) }}</td>
                         <td @class(['reprobada' => ! $grade->passed()])>{{ $grade->passed() ? 'Aprobada' : 'Reprobada' }}</td>
                         <td>{{ $grade->observation }}</td>
                     </tr>
@@ -33,7 +43,7 @@
             </tbody>
         </table>
         @if ($grades->isNotEmpty())
-            <p>Promedio: <strong>{{ number_format($grades->avg('score'), 1, ',', '') }}</strong></p>
+            <p>Promedio: <strong>{{ $institution->formatScore((float) $grades->avg('score')) }}</strong></p>
         @endif
         <p>Inasistencias en el periodo: {{ $absences }}</p>
     </article>

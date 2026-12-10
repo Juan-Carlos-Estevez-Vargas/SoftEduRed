@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Institution;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Nota de un estudiante en una asignatura y un periodo. Aprueba con 3,0 o más. */
+/**
+ * Nota de un estudiante en una asignatura y un periodo. La escala la define cada
+ * institución; las constantes son la escala de 0,0 a 5,0 que viene por defecto.
+ */
 #[Fillable(['student_id', 'course_subject_id', 'academic_period_id', 'score', 'observation', 'recorded_by'])]
 class Grade extends Model
 {
@@ -23,9 +27,10 @@ class Grade extends Model
         return ['score' => 'float'];
     }
 
+    /** Aprueba con la nota mínima que configuró la institución. */
     public function passed(): bool
     {
-        return $this->score >= self::PASSING;
+        return $this->score >= app(Institution::class)->gradePassing();
     }
 
     /** @return BelongsTo<Student, $this> */

@@ -26,14 +26,14 @@
     @endforelse
 </ul>
 
-<p class="acciones">
+<p class="acciones" data-tour="Descarga una copia de todos tus datos en un archivo." data-tour-order="1">
     <a href="{{ route('my-data.download') }}">Descargar mis datos (JSON)</a>
 </p>
 
 <h2>Corregir o borrar</h2>
 <p>
     Para corregir tus datos, borrarlos o revocar tu autorización, escribe a
-    <a href="mailto:{{ config('legal.controller.email') }}">{{ config('legal.controller.email') }}</a>.
+    <a href="mailto:{{ $institution->email() }}">{{ $institution->email() }}</a>.
     Te respondemos en máximo 15 días hábiles.
 </p>
 @endsection

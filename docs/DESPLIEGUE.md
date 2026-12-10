@@ -13,7 +13,8 @@ Parte de `.env.example` y cambia estas:
 | `DB_*` | Usuario propio con permisos solo sobre la base | Mínimo privilegio |
 | `MAIL_*` | SMTP real | Enlaces de recuperación |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Claves del sitio en Cloudflare | Protección contra bots |
-| `LEGAL_CONTROLLER_NAME`, `LEGAL_CONTROLLER_ID`, `LEGAL_CONTROLLER_EMAIL`, `LEGAL_CONTROLLER_ADDRESS`, `LEGAL_CONTROLLER_PHONE` | Datos reales de la institución | Responsable en la política de datos (ver [LEGAL.md](LEGAL.md)) |
+| `LEGAL_CONTROLLER_NAME`, `LEGAL_CONTROLLER_ID`, `LEGAL_CONTROLLER_EMAIL`, `LEGAL_CONTROLLER_ADDRESS`, `LEGAL_CONTROLLER_PHONE`, `INSTITUTION_CITY` | Opcional | Valores iniciales de la institución; después se cambian en la app (Institución) |
+| `AUDIT_RETENTION_DAYS` | `730` | Días que se guarda la auditoría |
 | `SEED_ADMIN_PASSWORD` | Vacía | `DemoSeeder` no corre en producción |
 
 ## Pasos
@@ -25,6 +26,18 @@ docker compose exec app php artisan migrate --force
 docker compose exec app php artisan db:seed --class=CatalogSeeder --force
 docker compose exec app php artisan config:cache
 docker compose exec app php artisan route:cache
+# Primera cuenta de administración: imprime el enlace para crear la contraseña.
+docker compose exec app php artisan softedured:crear-admin rectoria rectoria@colegio.edu.co
+```
+
+Luego, con esa cuenta, entra a **Institución** y pon el nombre, el NIT, el
+correo para datos personales, el escudo y la escala de notas del SIEE. La
+escala se fija cuando se registra la primera nota.
+
+Programa las tareas diarias (borrar la auditoría vieja) con cron:
+
+```cron
+* * * * * cd /var/www/html && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 Pon un proxy con TLS (Caddy, Nginx o el del proveedor) delante del contenedor

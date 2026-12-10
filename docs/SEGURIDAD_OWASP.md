@@ -19,7 +19,7 @@ El diagnóstico completo y el plan por fases están en el
 | Errores sin detalles internos | 🟡 | Laravel con `APP_DEBUG=false` y `display_errors=Off` en Docker | `docker/php.ini` |
 | Validar inputs | ✅ | Validación en el servidor en todos los formularios: documento y usuario con caracteres permitidos, fechas no futuras, notas de 0,0 a 5,0 con un decimal, llaves que existen; mensajes en español | `AuthTest`, `AdminTest`, `TeachingTest` |
 | Sanitizar contenido | ✅ | Blade escapa toda la salida; ninguna vista usa `{!! !!}` | |
-| Restringir archivos | ➖ | La subida de foto está desactivada | |
+| Restringir archivos | ✅ | Solo el escudo: PNG o JPG revisado por contenido, máximo 512 KB y 1000 px; nombre del servidor; almacenamiento privado servido por una ruta con `nosniff` | `InstitutionTest` |
 | Forzar HTTPS | 🟡 | `URL::forceScheme('https')` y HSTS en producción; falta la redirección en el servidor web | `SecurityHeadersTest` |
 | Cabeceras de seguridad | ✅ | CSP sin `unsafe-inline`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, `X-Robots-Tag` | `SecurityHeadersTest` |
 | Rate limiting | ✅ | 5 intentos por cuenta e IP por minuto en el ingreso; 20 por minuto por IP en las rutas de acceso | `AuthTest` |
@@ -28,7 +28,7 @@ El diagnóstico completo y el plan por fases están en el
 | Análisis de código | ✅ | Semgrep (`p/php`, `p/owasp-top-ten`) en cada PR, Larastan nivel 8 | `ci.yml` |
 | Mínimo privilegio | 🟡 | CI con `contents: read`; la base aún se documenta con usuario propio, no `root` | `ci.yml` |
 | Acciones fijadas por SHA | ✅ | `uses: accion@<sha> # vX` | `.github/workflows/` |
-| Auditoría de acciones de administración | ✅ | `audit_logs` guarda ingresos, fallos, bloqueos y cambios de contraseña con la IP cifrada con hash; y las acciones de administración (usuarios, asignaturas, catálogos) | `AuthTest`, `AdminTest` |
+| Auditoría de acciones de administración | ✅ | `audit_logs` guarda ingresos, fallos, bloqueos, cambios de contraseña, acciones de administración, notas y asistencia, con la IP con hash. Pantalla de consulta con filtros y exportación CSV protegida contra fórmulas; retención configurable | `AuditTest` |
 | Datos personales (Ley 1581) | ✅ | Política, términos, autorización con prueba en `consents`, descarga de los datos propios y registro en auditoría | `LegalTest`, [LEGAL.md](LEGAL.md) |
 
 ## Lo que se activa a mano

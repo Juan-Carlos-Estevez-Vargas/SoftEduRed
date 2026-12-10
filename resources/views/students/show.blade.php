@@ -5,11 +5,11 @@
 @section('content')
     <div class="acciones">
         <h1>{{ $student->user?->fullName() }}</h1>
-        <a class="boton" href="{{ route('students.report', $student) }}">Ver boletín</a>
+        <a class="boton" href="{{ route('students.report', $student) }}" data-tour="Abre el boletín del periodo para imprimirlo o guardarlo en PDF." data-tour-order="3">Ver boletín</a>
     </div>
     <p>Curso: {{ $student->course?->name ?? 'Sin curso' }} · Acudiente: {{ $student->attendant?->user?->fullName() }}</p>
 
-    <section aria-labelledby="notas">
+    <section aria-labelledby="notas" data-tour="Las notas de cada periodo, por asignatura." data-tour-order="1">
         <h2 id="notas">Notas</h2>
         @forelse ($grades as $periodLabel => $periodGrades)
             <h3>{{ $periodLabel }}</h3>
@@ -19,7 +19,7 @@
                     @foreach ($periodGrades as $grade)
                         <tr>
                             <td>{{ $grade->courseSubject?->subject?->name }}</td>
-                            <td @class(['reprobada' => ! $grade->passed()])>{{ number_format($grade->score, 1, ',', '') }}</td>
+                            <td @class(['reprobada' => ! $grade->passed()])>{{ $institution->formatScore($grade->score) }}</td>
                             <td>{{ $grade->observation }}</td>
                         </tr>
                     @endforeach
@@ -30,7 +30,7 @@
         @endforelse
     </section>
 
-    <section aria-labelledby="inasistencias">
+    <section aria-labelledby="inasistencias" data-tour="Las fallas registradas y si están justificadas." data-tour-order="2">
         <h2 id="inasistencias">Inasistencias ({{ $absences->count() }})</h2>
         @if ($absences->isEmpty())
             <p>Sin inasistencias.</p>

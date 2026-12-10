@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\InstitutionLogoController;
 use App\Http\Controllers\Legal\ConsentController;
 use App\Http\Controllers\Legal\MyDataController;
 use App\Http\Controllers\PanelController;
@@ -18,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => view('welcome'))->name('inicio');
 Route::view('/privacidad', 'legal.privacy')->name('legal.privacy');
 Route::view('/terminos', 'legal.terms')->name('legal.terms');
+Route::get('/institucion/escudo', InstitutionLogoController::class)->name('institution.logo');
 
 Route::middleware(['guest', 'throttle:auth'])->group(function () {
     Route::get('/ingresar', [LoginController::class, 'create'])->name('login');
@@ -64,6 +68,12 @@ Route::middleware(['auth', 'role:administrador'])->prefix('admin')->name('admin.
         ->parameters(['usuarios' => 'user'])->names('users');
     Route::resource('asignaturas', SubjectController::class)->except('show')
         ->parameters(['asignaturas' => 'subject'])->names('subjects');
+
+    Route::get('/auditoria', [AuditController::class, 'index'])->name('audit.index');
+    Route::get('/auditoria/exportar', [AuditController::class, 'export'])->middleware('throttle:auth')->name('audit.export');
+
+    Route::get('/institucion', [SettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('/institucion', [SettingsController::class, 'update'])->name('settings.update');
 
     Route::get('/catalogos/{catalog}', [CatalogController::class, 'index'])->name('catalogs.index');
     Route::get('/catalogos/{catalog}/nuevo', [CatalogController::class, 'create'])->name('catalogs.create');

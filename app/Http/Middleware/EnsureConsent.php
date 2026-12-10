@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureConsent
 {
     /** Rutas que se pueden usar sin haber aceptado. */
-    private const ALLOWED = ['consent.create', 'consent.store', 'logout', 'legal.privacy', 'legal.terms'];
+    private const ALLOWED = ['consent.create', 'consent.store', 'logout', 'legal.privacy', 'legal.terms', 'institution.logo'];
 
     public function handle(Request $request, Closure $next): Response
     {

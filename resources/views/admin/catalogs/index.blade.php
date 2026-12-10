@@ -3,7 +3,7 @@
 @section('title', $catalog->title)
 
 @section('content')
-    <nav aria-label="Catálogos" class="menu no-imprimir">
+    <nav aria-label="Catálogos" class="menu no-imprimir" data-tour="Cambia de catálogo aquí. Crea primero los cursos y los periodos académicos." data-tour-order="1">
         @foreach ($catalogs as $c)
             <a href="{{ route('admin.catalogs.index', $c->slug) }}" @if ($c->slug === $catalog->slug) aria-current="page" @endif>{{ $c->title }}</a>
         @endforeach

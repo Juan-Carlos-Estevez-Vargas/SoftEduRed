@@ -11,7 +11,7 @@ use Database\Seeders\CatalogSeeder;
 
 beforeEach(function () {
     $this->seed(CatalogSeeder::class);
-    config(['legal.controller.email' => 'datos@colegio.test', 'legal.controller.name' => 'Colegio de Prueba']);
+    config(['institution.email' => 'datos@colegio.test', 'institution.name' => 'Colegio de Prueba']);
 });
 
 it('muestra la política y los términos sin iniciar sesión, con el responsable', function () {
