@@ -47,6 +47,12 @@ class Student extends Model
         return $this->belongsTo(Course::class);
     }
 
+    /** @return HasMany<Grade, $this> */
+    public function grades(): HasMany
+    {
+        return $this->hasMany(Grade::class);
+    }
+
     /** @return HasMany<Absence, $this> */
     public function absences(): HasMany
     {

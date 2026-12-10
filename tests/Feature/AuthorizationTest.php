@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Enums\RoleSlug;
-use App\Models\Role;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Teacher;
@@ -15,13 +14,6 @@ beforeEach(function () {
     $this->seed(CatalogSeeder::class);
     Route::middleware(['web', 'auth', 'role:administrador'])->get('/_prueba/admin', fn () => 'ok');
 });
-
-function grant(User $user, RoleSlug $role): User
-{
-    $user->roles()->attach(Role::query()->where('slug', $role->value)->firstOrFail());
-
-    return $user;
-}
 
 it('deja pasar a la ruta solo a quien tiene el rol', function () {
     $this->actingAs(grant(User::factory()->create(), RoleSlug::Teacher))->get('/_prueba/admin')->assertForbidden();

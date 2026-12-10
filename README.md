@@ -6,8 +6,9 @@
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
 > **Estado: en reconstrucción.** La app se está pasando a Laravel 13 por fases.
-> Ya están la base de datos, Docker, el CI y el acceso seguro (ingreso, roles,
-> recuperación por correo). Las pantallas de cada módulo llegan en la fase 3. El código anterior
+> Ya están la base de datos, Docker, el CI, el acceso seguro (ingreso, roles,
+> recuperación por correo) y los módulos: administración, asistencia, notas y boletín.
+> Falta la fase 4 (política de datos personales y primera versión). El código anterior
 > está en [`legacy/`](legacy/README.md) solo como referencia.
 
 ## Contenido
@@ -24,11 +25,13 @@
 
 | Área | Para quién | Estado |
 | --- | --- | --- |
-| Catálogos (tipos de documento, géneros, parentescos, roles) | Administración | Modelo listo |
-| Cursos, asignaturas y asignación a cursos | Administración | Modelo listo |
-| Usuarios por rol (docente, acudiente, estudiante) | Administración | Modelo listo |
-| Inasistencias por asignatura | Docentes, acudientes | Modelo listo |
-| Notas y boletines | Docentes, acudientes, estudiantes | Pendiente (fase 3) |
+| Catálogos: tipos de documento, géneros, parentescos, cursos y periodos | Administración | Listo |
+| Asignaturas con su docente y sus cursos | Administración | Listo |
+| Usuarios por rol; la persona crea su contraseña con un enlace por correo | Administración | Listo |
+| Asistencia por asignatura y fecha, con faltas justificadas | Docentes | Listo |
+| Notas de 0,0 a 5,0 por periodo; un periodo cerrado ya no se edita | Docentes | Listo |
+| Ficha del estudiante y boletín imprimible por periodo | Acudientes, estudiantes, docentes | Listo |
+| Registro de las acciones de administración | Administración | Listo |
 | Inicio de sesión, roles y recuperación por correo | Todos | Listo |
 | Panel con los estudiantes que le tocan a cada persona | Todos | Listo |
 

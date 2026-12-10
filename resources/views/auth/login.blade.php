@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
+@section('inline_errors', '1')
 @section('title', 'Ingresar')
 
 @section('content')
     <div class="tarjeta">
         <h1>Ingresar</h1>
-        @include('partials.status')
         <form method="POST" action="{{ route('login.store') }}" novalidate>
             @csrf
             <label for="login">Usuario o correo</label>

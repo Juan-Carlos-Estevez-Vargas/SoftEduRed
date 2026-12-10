@@ -9,7 +9,7 @@ El diagnóstico completo y el plan por fases están en el
 | Ocultar API keys | 🟡 | Claves en `.env` (Turnstile, base de datos); falta rotar la clave vieja de reCAPTCHA | CI (`check-secrets`) |
 | Eliminar secretos de git | 🟡 | `.env` ignorado y buscador en CI; la clave vieja sigue en el historial | CI |
 | Autorización por fila y por rol | ✅ | Middleware `role:` por ruta; `Student::visibleTo()` y `StudentPolicy`: un acudiente ve solo a sus estudiantes, un docente solo a los de sus cursos | `AuthorizationTest` |
-| Bloquear manipulación de campos | ❌ | | |
+| Bloquear manipulación de campos | 🟡 | Modelos con `#[Fillable]`; los controladores guardan solo lo validado; quién registra una nota o falta sale de la sesión; el rol solo se asigna al crear; las notas y faltas de estudiantes de otro curso se descartan. Falta un bloqueo en la base | `TeachingTest`, `AdminTest` |
 | Proteger sesión y cookies | ✅ | Sesión cifrada, `HttpOnly`, `SameSite=Lax`, `Secure` en producción, 60 min, ID nuevo al entrar, `AuthenticateSession` y cierre en otros dispositivos | `AuthTest` |
 | Hashear contraseñas | ✅ | Hash de Laravel (bcrypt, rehash al entrar); mínimo 10 caracteres con letras y números; en producción, rechazo de contraseñas filtradas | `AuthTest`, `PasswordResetTest` |
 | Parametrizar queries | 🟡 | El código nuevo usa Eloquent; el código de `legacy/` (que no se despliega) sigue concatenando | Semgrep en CI |
@@ -17,7 +17,7 @@ El diagnóstico completo y el plan por fases están en el
 | Control de acceso en cada ruta | ✅ | Grupos `auth` y `guest`; cuentas inactivas o sin rol no entran y se expulsan | `AuthTest` |
 | Recuperación de cuenta segura | ✅ | Enlace por correo con token de un solo uso que vence en 60 min; misma respuesta exista o no el correo | `PasswordResetTest` |
 | Errores sin detalles internos | 🟡 | Laravel con `APP_DEBUG=false` y `display_errors=Off` en Docker | `docker/php.ini` |
-| Validar inputs | 🟡 | Validación en el servidor en todos los formularios de acceso; faltan los módulos | `AuthTest` |
+| Validar inputs | ✅ | Validación en el servidor en todos los formularios: documento y usuario con caracteres permitidos, fechas no futuras, notas de 0,0 a 5,0 con un decimal, llaves que existen; mensajes en español | `AuthTest`, `AdminTest`, `TeachingTest` |
 | Sanitizar contenido | ✅ | Blade escapa toda la salida; ninguna vista usa `{!! !!}` | |
 | Restringir archivos | ➖ | La subida de foto está desactivada | |
 | Forzar HTTPS | 🟡 | `URL::forceScheme('https')` y HSTS en producción; falta la redirección en el servidor web | `SecurityHeadersTest` |
@@ -28,7 +28,7 @@ El diagnóstico completo y el plan por fases están en el
 | Análisis de código | ✅ | Semgrep (`p/php`, `p/owasp-top-ten`) en cada PR, Larastan nivel 8 | `ci.yml` |
 | Mínimo privilegio | 🟡 | CI con `contents: read`; la base aún se documenta con usuario propio, no `root` | `ci.yml` |
 | Acciones fijadas por SHA | ✅ | `uses: accion@<sha> # vX` | `.github/workflows/` |
-| Auditoría de acciones de administración | 🟡 | `audit_logs` guarda ingresos, fallos, bloqueos y cambios de contraseña con la IP cifrada con hash; faltan las acciones de los módulos | `AuthTest` |
+| Auditoría de acciones de administración | ✅ | `audit_logs` guarda ingresos, fallos, bloqueos y cambios de contraseña con la IP cifrada con hash; y las acciones de administración (usuarios, asignaturas, catálogos) | `AuthTest`, `AdminTest` |
 
 ## Lo que se activa a mano
 

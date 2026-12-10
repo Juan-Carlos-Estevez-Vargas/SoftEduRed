@@ -2,9 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\PanelController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\Teaching\AttendanceController;
+use App\Http\Controllers\Teaching\GradeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'))->name('inicio');
@@ -25,4 +31,33 @@ Route::middleware('auth')->group(function () {
     Route::post('/salir/otros-dispositivos', [LoginController::class, 'destroyOthers'])
         ->middleware('throttle:auth')
         ->name('logout.others');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/estudiantes/{student}', [StudentController::class, 'show'])->name('students.show');
+    Route::get('/estudiantes/{student}/boletin', [StudentController::class, 'report'])->name('students.report');
+});
+
+Route::middleware(['auth', 'role:administrador,docente'])->group(function () {
+    Route::get('/asistencia', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('/asistencia/{courseSubject}', [AttendanceController::class, 'edit'])->name('attendance.edit');
+    Route::put('/asistencia/{courseSubject}', [AttendanceController::class, 'update'])->name('attendance.update');
+
+    Route::get('/notas', [GradeController::class, 'index'])->name('grades.index');
+    Route::get('/notas/{courseSubject}', [GradeController::class, 'edit'])->name('grades.edit');
+    Route::put('/notas/{courseSubject}/{period}', [GradeController::class, 'update'])->name('grades.update');
+});
+
+Route::middleware(['auth', 'role:administrador'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('usuarios', UserController::class)->except('show')
+        ->parameters(['usuarios' => 'user'])->names('users');
+    Route::resource('asignaturas', SubjectController::class)->except('show')
+        ->parameters(['asignaturas' => 'subject'])->names('subjects');
+
+    Route::get('/catalogos/{catalog}', [CatalogController::class, 'index'])->name('catalogs.index');
+    Route::get('/catalogos/{catalog}/nuevo', [CatalogController::class, 'create'])->name('catalogs.create');
+    Route::post('/catalogos/{catalog}', [CatalogController::class, 'store'])->name('catalogs.store');
+    Route::get('/catalogos/{catalog}/{id}/editar', [CatalogController::class, 'edit'])->whereNumber('id')->name('catalogs.edit');
+    Route::put('/catalogos/{catalog}/{id}', [CatalogController::class, 'update'])->whereNumber('id')->name('catalogs.update');
+    Route::delete('/catalogos/{catalog}/{id}', [CatalogController::class, 'destroy'])->whereNumber('id')->name('catalogs.destroy');
 });
