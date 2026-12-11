@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Models\Setting;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -62,7 +63,20 @@ final class Institution
     {
         $path = $this->get('logo_path');
 
-        return $path !== null && Storage::disk('local')->exists($path) ? $path : null;
+        return $path !== null && $this->disk()->exists($path) ? $path : null;
+    }
+
+    /** Almacenamiento del escudo: el disco local o uno compartido (S3) cuando hay varios servidores. */
+    public function disk(): Filesystem
+    {
+        return Storage::disk($this->diskName());
+    }
+
+    public function diskName(): string
+    {
+        $disk = config('institution.disk');
+
+        return is_string($disk) && $disk !== '' ? $disk : 'local';
     }
 
     /** Formatea una nota con la coma decimal de Colombia. */

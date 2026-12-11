@@ -1,0 +1,125 @@
+# Despliegue de SoftEduRed en un servidor: nube, servidor del colegio o un equipo local.
+# Guía completa en docs/DESPLIEGUE.md. Resumen:
+#   cp deploy/.env.example deploy/.env      # llena dominio, claves y correo
+#   docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build
+#   docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --scale app=3   # más copias web
+#
+# Piezas: Caddy (HTTPS automático y balanceo), app (web, se puede escalar), worker (cola),
+# scheduler (tareas programadas), migrate (migraciones al desplegar), MariaDB y Redis.
+
+x-app: &app
+  build:
+    context: ..
+  image: ${APP_IMAGE:-softedured:local}
+  env_file: .env
+  environment:
+    DB_HOST: db
+    REDIS_HOST: redis
+    SESSION_DRIVER: redis
+    CACHE_STORE: redis
+    QUEUE_CONNECTION: redis
+    TRUSTED_PROXIES: "*"
+  volumes:
+    - storage:/var/www/html/storage/app
+  restart: unless-stopped
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      TRUSTED_PROXY_RANGES: ${TRUSTED_PROXY_RANGES:-private_ranges}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    environment:
+      DB_HOST: db
+      REDIS_HOST: redis
+      CONTAINER_ROLE: migrate
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    environment:
+      DB_HOST: db
+      REDIS_HOST: redis
+      SESSION_DRIVER: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      CONTAINER_ROLE: worker
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  scheduler:
+    <<: *app
+    environment:
+      DB_HOST: db
+      REDIS_HOST: redis
+      SESSION_DRIVER: redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      CONTAINER_ROLE: scheduler
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  storage:
+  db-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

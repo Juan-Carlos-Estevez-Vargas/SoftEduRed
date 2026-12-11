@@ -86,6 +86,20 @@ it('guarda el escudo en almacenamiento privado y lo sirve por su ruta', function
     $this->get(route('institution.logo'))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
 });
 
+it('guarda el escudo en el almacenamiento compartido cuando hay varios servidores', function () {
+    config(['institution.disk' => 's3']);
+    Storage::fake('s3');
+    Storage::fake('local');
+
+    $this->actingAs($this->admin)->put(route('admin.settings.update'), [
+        ...$this->valid, 'logo' => UploadedFile::fake()->image('escudo.png', 200, 200),
+    ])->assertSessionHasNoErrors();
+
+    Storage::disk('s3')->assertExists('institucion/logo.png');
+    Storage::disk('local')->assertMissing('institucion/logo.png');
+    $this->get(route('institution.logo'))->assertOk();
+});
+
 it('rechaza un escudo que no es imagen o es muy pesado', function (UploadedFile $file) {
     Storage::fake('local');
 

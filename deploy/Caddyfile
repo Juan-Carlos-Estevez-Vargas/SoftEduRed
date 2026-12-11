@@ -1,0 +1,30 @@
+# Caddy pone HTTPS solo (Let's Encrypt) cuando SITE_ADDRESS es un dominio público.
+#   Nube:                SITE_ADDRESS=colegio.ejemplo.edu.co
+#   Servidor del colegio: SITE_ADDRESS=softedured.colegio.lan  (certificado interno de Caddy)
+#   Equipo local:        SITE_ADDRESS=localhost
+# Reparte las peticiones entre todas las copias de "app" y saca de la rotación las que fallen.
+# Con Cloudflare delante, pon en TRUSTED_PROXY_RANGES sus rangos de IP para ver la IP real.
+{
+	servers {
+		trusted_proxies static {$TRUSTED_PROXY_RANGES:private_ranges}
+	}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	reverse_proxy {
+		dynamic a app 80 {
+			refresh 10s
+		}
+		lb_policy round_robin
+		health_uri /up
+		health_interval 10s
+		fail_duration 30s
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

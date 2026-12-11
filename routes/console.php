@@ -12,4 +12,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Borra la auditoría más vieja que AUDIT_RETENTION_DAYS (datos mínimos, Ley 1581).
-Schedule::command('model:prune', ['--model' => [AuditLog::class]])->daily();
+Schedule::command('model:prune', ['--model' => [AuditLog::class]])
+    ->daily()
+    ->onOneServer()
+    ->withoutOverlapping();

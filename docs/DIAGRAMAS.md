@@ -9,6 +9,7 @@ flowchart TB
   C --> S["Servicios y políticas"]
   S --> M["Modelos Eloquent"]
   M --> DB[("MariaDB 11")]
+  MW -.-> RD[("Redis<br/>sesiones · caché · cola")]
   S -.-> MAIL["Correo (SMTP / Mailpit en local)"]
 ```
 
@@ -172,12 +173,33 @@ flowchart LR
   B["Rama"] --> PR["Pull request"]
   PR --> CI["CI: secretos · enlaces<br/>composer audit · Pint · Larastan<br/>Pest (cobertura ≥ 70 %)"]
   PR --> SG["Semgrep"]
-  PR --> DK["Build de Docker"]
+  PR --> DK["Build de Docker<br/>y despliegue con 2 copias<br/>(sesión compartida)"]
   CI -- "verde" --> M["Squash merge"]
   SG -- "sin hallazgos" --> M
   DK -- "construye" --> M
   DB["Dependabot<br/>(acciones, Composer, Docker, Compose)<br/>solo versiones soportadas"] -. "PR de dependencias" .-> PR
   M --> SC["Scorecard<br/>puntaje del repo"]
   M --> R["Release (Run workflow)<br/>versión desde los commits<br/>tag vX.Y.Z + notas"]
-  R --> D["Instalar o actualizar<br/>en cada colegio"]
+  R --> D["Desplegar con deploy/compose.yaml<br/>nube · servidor del colegio · equipo local"]
+```
+
+## Despliegue y escalado
+
+Un solo `deploy/compose.yaml` para los tres modos; cambia `SITE_ADDRESS`.
+Detalles en el [ADR 0004](adr/0004-modos-de-despliegue-y-multiples-colegios.md).
+
+```mermaid
+flowchart LR
+  U["Navegadores"] -->|HTTPS| CF["Cloudflare<br/>(opcional en la nube)"]
+  CF --> CD["Caddy<br/>HTTPS automático · balanceo · /up"]
+  U -. "red del colegio<br/>o localhost" .-> CD
+  CD --> A1["app (web) 1"]
+  CD --> A2["app (web) 2"]
+  CD --> AN["app (web) N"]
+  A1 & A2 & AN --> DB[("MariaDB")]
+  A1 & A2 & AN --> R[("Redis<br/>sesiones · caché · cola<br/>límites de peticiones")]
+  W["worker<br/>cola de trabajos"] --> R
+  SC["scheduler<br/>tareas diarias, un solo servidor"] --> DB
+  MG["migrate<br/>antes de arrancar"] --> DB
+  A1 & A2 & AN -. "INSTITUTION_DISK=s3" .-> S3[("R2 / S3<br/>escudos")]
 ```

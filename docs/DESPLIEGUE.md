@@ -22,31 +22,74 @@ Parte de `.env.example` y cambia estas:
 | `AUDIT_RETENTION_DAYS` | `730` | Días que se guarda la auditoría |
 | `SEED_ADMIN_PASSWORD` | Vacía | `DemoSeeder` no corre en producción |
 
+## Modos de despliegue
+
+El mismo `deploy/compose.yaml` sirve para los tres modos; solo cambia
+`SITE_ADDRESS` en `deploy/.env`. La razón está en el
+[ADR 0004](adr/0004-modos-de-despliegue-y-multiples-colegios.md).
+
+| Modo | `SITE_ADDRESS` | Certificado | Para qué |
+| --- | --- | --- | --- |
+| Nube | `colegio.ejemplo.edu.co` | Let's Encrypt, automático | Acceso desde internet, varios colegios |
+| Servidor del colegio | `softedured.colegio.lan` | Interno de Caddy (se instala en los equipos) | Red local del colegio, sin internet |
+| Un solo equipo | `localhost` | Interno de Caddy | Pruebas o un colegio pequeño |
+
+Piezas del despliegue:
+
+```text
+Internet ─▶ Caddy (HTTPS, balanceo) ─▶ app × N (web) ─┬─▶ MariaDB
+                                       worker (cola) ─┤
+                                       scheduler ─────┴─▶ Redis (sesiones, caché, cola)
+                                       migrate (una vez por despliegue)
+```
+
 ## Pasos
 
 ```bash
-docker compose build app
-docker compose up -d
-docker compose exec app php artisan migrate --force
-docker compose exec app php artisan db:seed --class=CatalogSeeder --force
-docker compose exec app php artisan config:cache
-docker compose exec app php artisan route:cache
+cp deploy/.env.example deploy/.env     # nunca lo subas al repo
+# Llena SITE_ADDRESS, APP_URL, DB_PASSWORD, DB_ROOT_PASSWORD, MAIL_*, TURNSTILE_*.
+docker compose -f deploy/compose.yaml run --rm --no-deps app php artisan key:generate --show
+# Copia la llave en APP_KEY de deploy/.env y guárdala también en tu gestor de contraseñas.
+docker compose -f deploy/compose.yaml up -d --build
+docker compose -f deploy/compose.yaml exec app php artisan db:seed --class=CatalogSeeder --force
 # Primera cuenta de administración: imprime el enlace para crear la contraseña.
-docker compose exec app php artisan softedured:crear-admin rectoria rectoria@colegio.edu.co
+docker compose -f deploy/compose.yaml exec app php artisan softedured:crear-admin rectoria rectoria@colegio.edu.co
 ```
+
+`migrate` corre las migraciones antes de que arranquen las demás piezas; el
+`scheduler` borra la auditoría vieja cada día, así que no hace falta cron.
 
 Luego, con esa cuenta, entra a **Institución** y pon el nombre, el NIT, el
 correo para datos personales, el escudo y la escala de notas del SIEE. La
 escala se fija cuando se registra la primera nota.
 
-Programa las tareas diarias (borrar la auditoría vieja) con cron:
+## Escalar
 
-```cron
-* * * * * cd /var/www/html && php artisan schedule:run >> /dev/null 2>&1
-```
+- **Más copias en el mismo servidor:**
+  `docker compose -f deploy/compose.yaml up -d --scale app=3`. Caddy reparte
+  las peticiones y saca de la rotación la copia que no responda en `/up`.
+- **Varios servidores:** pon un balanceador (o Cloudflare) delante, usa una
+  base y un Redis compartidos, `INSTITUTION_DISK=s3` (por ejemplo Cloudflare
+  R2) y `TRUSTED_PROXIES` con las IP del balanceador. Solo un servidor debe
+  correr `scheduler`; las tareas usan `onOneServer()` por si acaso.
+- CI levanta este despliegue con dos copias de la app y comprueba que la
+  sesión sirve en ambas.
 
-Pon un proxy con TLS (Caddy, Nginx o el del proveedor) delante del contenedor
-y redirige todo HTTP a HTTPS.
+## Pila gratis para empezar
+
+| Pieza | Servicio | Límite gratis |
+| --- | --- | --- |
+| Servidor | Oracle Cloud Always Free, VM Arm | 2 núcleos, 12 GB de RAM, 200 GB de disco |
+| DNS, HTTPS y WAF | Cloudflare | Sin costo |
+| Escudos y copias | Cloudflare R2 | 10 GB |
+| Correo | Resend | 3.000 correos al mes |
+| Antibots | Cloudflare Turnstile | Sin costo |
+| Errores | Sentry | Plan Developer |
+| Disponibilidad | UptimeRobot | 50 monitores |
+
+El único gasto opcional es el dominio. Oracle recupera las VM gratis que
+pasan 7 días casi sin uso, y a veces no tiene capacidad: por eso las copias
+diarias salen del servidor.
 
 ## Publicar una versión
 

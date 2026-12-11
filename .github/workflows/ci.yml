@@ -101,3 +101,32 @@ jobs:
           grep -qi 'content-encoding: gzip' <<< "$css"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/.env)" != "200"
           docker logs app 2>&1 | tail -20
+      - name: El despliegue con varias copias comparte la sesión
+        run: |
+          set -euo pipefail
+          docker rm -f app >/dev/null
+          cp deploy/.env.example deploy/.env
+          {
+            echo "APP_KEY=base64:$(openssl rand -base64 32)"
+            echo "DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "DB_ROOT_PASSWORD=$(openssl rand -hex 16)"
+            echo "LEGAL_CONTROLLER_EMAIL=privacidad@example.com"
+          } >> deploy/.env
+          dc="docker compose -f deploy/compose.yaml"
+          APP_IMAGE=softedured:ci $dc up -d --no-build --scale app=2 --wait --wait-timeout 180 \
+            || { $dc ps; $dc logs --tail 50; exit 1; }
+          $dc ps
+          test "$($dc ps app --format '{{.Name}}' | wc -l)" -eq 2
+          $dc ps worker scheduler --format '{{.Name}} {{.State}}' | grep -c running | grep -qx 2
+          jar=$(mktemp)
+          for i in 1 2 3 4; do
+            page=$(curl -sk -c "$jar" -b "$jar" https://localhost/ingresar)
+            token=$(sed -n 's/.*name="_token" value="\([^"]*\)".*/\1/p' <<< "$page" | head -1)
+            code=$(curl -sk -o /dev/null -w '%{http_code}' -c "$jar" -b "$jar" \
+              --data-urlencode "_token=$token" -d login=nadie -d password=incorrecta https://localhost/ingresar)
+            echo "intento $i: $code"
+            # 419 sería que otra copia no reconoció la sesión; 302 es el error normal de credenciales.
+            test "$code" = "302"
+          done
+          $dc logs --tail 20 caddy app
+          $dc down -v
