@@ -1,0 +1,28 @@
+name: Proponer una mejora
+description: Una idea para que SoftEduRed sirva mejor a los colegios.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      description: Quién lo vive (administración, docentes, acudientes o estudiantes) y en qué momento.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Qué propones
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Otras opciones que pensaste
+  - type: checkboxes
+    id: configurable
+    attributes:
+      label: Producto para varios colegios
+      options:
+        - label: La idea sirve para cualquier colegio, o se puede activar y configurar desde la app.
