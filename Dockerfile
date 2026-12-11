@@ -1,5 +1,5 @@
-# Imagen de la app: PHP 8.4 con Apache, sirviendo solo la carpeta public/.
-FROM php:8.4-apache
+# Imagen de la app: PHP 8.5 con Apache, sirviendo solo la carpeta public/.
+FROM php:8.5-apache
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libicu-dev libzip-dev unzip curl \
