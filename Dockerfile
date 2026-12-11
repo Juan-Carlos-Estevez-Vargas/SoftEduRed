@@ -15,7 +15,8 @@ RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-avail
     && a2enmod rewrite headers deflate \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/php.ini "$PHP_INI_DIR/conf.d/softedured.ini"
-COPY docker/apache-security.conf /etc/apache2/conf-enabled/security-softedured.conf
+# "zz-" para cargar después del security.conf de Debian, que si no vuelve a mostrar la versión.
+COPY docker/apache-security.conf /etc/apache2/conf-enabled/zz-softedured.conf
 
 WORKDIR /var/www/html
 COPY composer.json composer.lock ./

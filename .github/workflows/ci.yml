@@ -85,8 +85,10 @@ jobs:
           key="base64:$(openssl rand -base64 32)"
           docker run -d --name app -p 8080:80 \
             -e APP_ENV=production -e APP_DEBUG=false -e APP_KEY="$key" \
-            -e APP_URL=http://localhost:8080 -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: \
+            -e APP_URL=http://localhost:8080 -e DB_CONNECTION=sqlite -e DB_DATABASE=/tmp/ci.sqlite \
             -e SESSION_DRIVER=file -e CACHE_STORE=file -e LOG_CHANNEL=stderr softedured:ci
+          # La app necesita su colegio por defecto, que crea la migración.
+          docker exec app sh -c 'touch /tmp/ci.sqlite && php artisan migrate --force --no-interaction'
           for i in $(seq 1 30); do curl -fsS http://localhost:8080/up >/dev/null && break || sleep 1; done
           curl -fsS http://localhost:8080/up >/dev/null || { docker logs app; exit 1; }
           headers=$(curl -sSI http://localhost:8080/ingresar)
