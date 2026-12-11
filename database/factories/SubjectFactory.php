@@ -16,7 +16,12 @@ class SubjectFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => ucfirst(fake()->unique()->word()),
+            'name' => fake()->unique()->randomElement([
+                'Matemáticas', 'Lengua castellana', 'Inglés', 'Ciencias naturales', 'Ciencias sociales',
+                'Física', 'Química', 'Biología', 'Filosofía', 'Educación física', 'Educación artística',
+                'Tecnología e informática', 'Ética y valores', 'Religión', 'Música', 'Economía y política',
+                'Estadística', 'Geometría', 'Lectura crítica', 'Emprendimiento',
+            ]),
             'teacher_id' => Teacher::factory(),
         ];
     }

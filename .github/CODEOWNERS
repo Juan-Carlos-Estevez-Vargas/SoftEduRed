@@ -1,0 +1,5 @@
+# Quién revisa cada parte. GitHub le pide revisión automáticamente en cada PR.
+*                   @Juan-Carlos-Estevez-Vargas
+/.github/           @Juan-Carlos-Estevez-Vargas
+/database/          @Juan-Carlos-Estevez-Vargas
+/docker/            @Juan-Carlos-Estevez-Vargas

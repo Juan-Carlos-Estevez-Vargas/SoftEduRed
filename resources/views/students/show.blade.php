@@ -13,6 +13,7 @@
         <h2 id="notas">Notas</h2>
         @forelse ($grades as $periodLabel => $periodGrades)
             <h3>{{ $periodLabel }}</h3>
+            <div class="tabla" role="region" aria-label="Tabla (desliza para ver más)" tabindex="0">
             <table>
                 <thead><tr><th scope="col">Asignatura</th><th scope="col">Nota</th><th scope="col">Observación</th></tr></thead>
                 <tbody>
@@ -25,6 +26,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         @empty
             <p>Todavía no hay notas.</p>
         @endforelse
@@ -35,6 +37,7 @@
         @if ($absences->isEmpty())
             <p>Sin inasistencias.</p>
         @else
+            <div class="tabla" role="region" aria-label="Tabla (desliza para ver más)" tabindex="0">
             <table>
                 <thead><tr><th scope="col">Fecha</th><th scope="col">Asignatura</th><th scope="col">Justificada</th></tr></thead>
                 <tbody>
@@ -47,6 +50,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         @endif
     </section>
 @endsection

@@ -1,0 +1,60 @@
+name: Reportar un error
+description: Algo no funciona como debería.
+title: "fix: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. **No pegues datos reales** de estudiantes, acudientes ni docentes:
+        usa los datos de prueba (`php artisan migrate:fresh --seed`) o tápalos en las capturas.
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: Qué pasó
+      description: Describe el error con tus palabras.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Ingresa como docente
+        2. Abre Notas y escoge un curso
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas que pasara
+    validations:
+      required: true
+  - type: dropdown
+    id: rol
+    attributes:
+      label: Con qué rol
+      multiple: true
+      options:
+        - Administración
+        - Docente
+        - Acudiente
+        - Estudiante
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión
+      placeholder: "v1.0.0 (aparece en Releases) o el commit"
+  - type: input
+    id: dispositivo
+    attributes:
+      label: Dispositivo y navegador
+      placeholder: "Android 15, Chrome 140"
+  - type: textarea
+    id: capturas
+    attributes:
+      label: Capturas o registros
+      description: Quita cualquier dato personal antes de pegarlos.

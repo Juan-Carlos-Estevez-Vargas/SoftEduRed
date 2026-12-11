@@ -12,6 +12,7 @@
         @if ($students->isEmpty())
             <p>No tienes estudiantes a cargo.</p>
         @else
+            <div class="tabla" role="region" aria-label="Tabla (desliza para ver más)" tabindex="0">
             <table>
                 <thead><tr><th scope="col">Nombre</th><th scope="col">Curso</th></tr></thead>
                 <tbody>
@@ -20,6 +21,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         @endif
     </section>
 

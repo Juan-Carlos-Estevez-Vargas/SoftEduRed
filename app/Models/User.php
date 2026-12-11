@@ -40,6 +40,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            // Cifrados en la base (no se buscan por ellos).
+            'address' => 'encrypted',
+            'phone' => 'encrypted',
         ];
     }
 
@@ -69,12 +72,29 @@ class User extends Authenticatable
     }
 
     /** Solo cuenta los roles activos del usuario. */
+    /**
+     * Roles activos, leídos una sola vez por petición (el menú y las políticas los consultan varias veces).
+     *
+     * @var array<int, string>|null
+     */
+    private ?array $activeRoleSlugs = null;
+
     public function hasRole(RoleSlug $role): bool
     {
-        return $this->roles()
-            ->where('slug', $role->value)
+        $this->activeRoleSlugs ??= $this->roles()
             ->wherePivot('is_active', true)
-            ->exists();
+            ->pluck('slug')
+            ->map(fn (RoleSlug|string $slug): string => $slug instanceof RoleSlug ? $slug->value : $slug)
+            ->values()
+            ->all();
+
+        return in_array($role->value, $this->activeRoleSlugs, true);
+    }
+
+    /** Olvida los roles leídos, por ejemplo después de cambiarlos. */
+    public function forgetRoles(): void
+    {
+        $this->activeRoleSlugs = null;
     }
 
     /** @return HasMany<Consent, $this> */

@@ -34,6 +34,7 @@ it('solo cuenta los roles activos', function () {
     expect($user->hasRole(RoleSlug::Teacher))->toBeFalse();
 
     $user->roles()->updateExistingPivot($teacher->id, ['is_active' => true]);
+    $user->forgetRoles(); // los roles se leen una vez por petición
 
     expect($user->hasRole(RoleSlug::Teacher))->toBeTrue()
         ->and($user->hasRole(RoleSlug::Administrator))->toBeFalse();

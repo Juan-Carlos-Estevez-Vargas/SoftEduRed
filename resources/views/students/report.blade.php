@@ -27,6 +27,7 @@
         </header>
         <h1>Boletín · {{ $period->label() }}</h1>
         <p><strong>{{ $student->user?->fullName() }}</strong> · {{ $student->user?->documentType?->code }} {{ $student->user?->document_number }} · Curso {{ $student->course?->name ?? '—' }}</p>
+        <div class="tabla" role="region" aria-label="Tabla (desliza para ver más)" tabindex="0">
         <table>
             <thead><tr><th scope="col">Asignatura</th><th scope="col">Nota</th><th scope="col">Resultado</th><th scope="col">Observación</th></tr></thead>
             <tbody>
@@ -42,6 +43,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
         @if ($grades->isNotEmpty())
             <p>Promedio: <strong>{{ $institution->formatScore((float) $grades->avg('score')) }}</strong></p>
         @endif

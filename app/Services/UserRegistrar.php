@@ -68,6 +68,7 @@ class UserRegistrar
     private function assignRole(User $user, RoleSlug $role, array $profile): void
     {
         $user->roles()->syncWithoutDetaching([Role::query()->where('slug', $role->value)->firstOrFail()->id]);
+        $user->forgetRoles();
 
         match ($role) {
             RoleSlug::Teacher => Teacher::query()->firstOrCreate(['user_id' => $user->id]),

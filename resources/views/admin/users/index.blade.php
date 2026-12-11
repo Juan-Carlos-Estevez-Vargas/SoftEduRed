@@ -19,6 +19,7 @@
         </select>
         <button type="submit">Filtrar</button>
     </form>
+    <div class="tabla" role="region" aria-label="Tabla (desliza para ver más)" tabindex="0">
     <table>
         <thead><tr><th scope="col">Nombre</th><th scope="col">Documento</th><th scope="col">Usuario</th><th scope="col">Roles</th><th scope="col">Acciones</th></tr></thead>
         <tbody>
@@ -43,5 +44,6 @@
             @endforelse
         </tbody>
     </table>
+    </div>
     {{ $users->links('partials.pagination') }}
 @endsection
