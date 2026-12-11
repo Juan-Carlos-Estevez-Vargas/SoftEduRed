@@ -3,6 +3,10 @@
 # cooldown: espera 7 días antes de proponer una versión recién publicada,
 # por si resulta maliciosa o inestable.
 #
+# Los PR menores o de parche se fusionan solos cuando el CI pasa
+# (.github/workflows/dependabot-auto-merge.yml); los mayores y los de imágenes
+# de Docker se revisan a mano.
+#
 # Compatibilidad: Dependabot no sabe qué versiones soporta el proyecto, así que
 # aquí se ignoran las que se salen de lo soportado. Al subir de versión a mano,
 # actualizar también estas reglas, el Dockerfile, el CI (php-version) y el README.
@@ -47,11 +51,16 @@ updates:
         versions: [">= 8.6"]
 
   - package-ecosystem: docker-compose
-    directory: /
+    # compose.yaml (local) y deploy/compose.yaml (Caddy, Redis, MariaDB del despliegue).
+    directories: [/, /deploy]
     schedule:
       interval: monthly
     cooldown:
       default-days: 7
     ignore:
       - dependency-name: mariadb
+        update-types: ["version-update:semver-major"]
+      - dependency-name: redis
+        update-types: ["version-update:semver-major"]
+      - dependency-name: caddy
         update-types: ["version-update:semver-major"]

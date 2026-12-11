@@ -204,6 +204,7 @@ flowchart LR
   SG -- "sin hallazgos" --> M
   DK -- "construye" --> M
   DB["Dependabot<br/>(acciones, Composer, Docker, Compose)<br/>solo versiones soportadas"] -. "PR de dependencias" .-> PR
+  CI -- "verde y Dependabot<br/>menor o parche" --> AM["Auto-merge<br/>(squash, SHA probado)"]
   M --> SC["Scorecard<br/>puntaje del repo"]
   M --> R["Release (Run workflow)<br/>versión desde los commits<br/>tag vX.Y.Z + notas"]
   R --> D["Desplegar con deploy/compose.yaml<br/>nube · servidor del colegio · equipo local"]
