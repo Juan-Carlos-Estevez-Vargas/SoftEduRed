@@ -1,9 +1,10 @@
 # Imagen de la app: PHP 8.5 con Apache, sirviendo solo la carpeta public/.
 FROM php:8.5-apache
 
+# Desde PHP 8.5, OPcache viene incluido en PHP y no se instala como extensión.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libicu-dev libzip-dev unzip curl \
-    && docker-php-ext-install intl pdo_mysql zip opcache pcntl \
+    && docker-php-ext-install intl pdo_mysql zip pcntl \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/* /tmp/pear
