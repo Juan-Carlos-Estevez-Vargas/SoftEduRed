@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Services\AuditLogger;
+use App\Support\Tenancy\SchoolRule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -77,9 +78,9 @@ class SubjectController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:60'],
-            'teacher_id' => ['nullable', 'integer', 'exists:teachers,id'],
+            'teacher_id' => ['nullable', 'integer', SchoolRule::exists('teachers')],
             'courses' => ['array'],
-            'courses.*' => ['integer', 'exists:courses,id'],
+            'courses.*' => ['integer', SchoolRule::exists('courses')],
         ]);
 
         return [

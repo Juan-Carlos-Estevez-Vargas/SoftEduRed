@@ -1,0 +1,35 @@
+# Varios colegios (TENANCY_MODE=multi): cada uno entra por colegio.BASE o por su dominio.
+# Caddy saca el certificado de cada dominio la primera vez que alguien entra (TLS bajo
+# demanda), pero antes le pregunta a la app si ese dominio es de un colegio activo.
+# Usa este archivo con CADDYFILE=Caddyfile.multi en deploy/.env.
+{
+	on_demand_tls {
+		ask http://app/_tls/permitido
+	}
+	servers {
+		trusted_proxies static {$TRUSTED_PROXY_RANGES:private_ranges}
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+
+	encode zstd gzip
+
+	reverse_proxy {
+		dynamic a app 80 {
+			refresh 10s
+		}
+		lb_policy round_robin
+		health_uri /up
+		health_interval 10s
+		fail_duration 30s
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

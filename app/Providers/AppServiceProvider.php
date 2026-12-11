@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Support\Institution;
+use App\Support\Tenancy\CurrentSchool;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(CurrentSchool::class);
         $this->app->scoped(Institution::class);
     }
 
@@ -42,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Límite por IP en las rutas públicas de acceso, aparte del límite por cuenta.
-        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(20)->by((string) $request->ip()));
+        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(20)->by(app(CurrentSchool::class)->id().'|'.$request->ip()));
 
         // Límite general de toda la app: por persona si inició sesión, si no por IP.
         RateLimiter::for('app', fn (Request $request) => Limit::perMinute((int) config('limits.app_per_minute'))

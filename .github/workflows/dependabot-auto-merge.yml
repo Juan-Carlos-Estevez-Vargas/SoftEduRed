@@ -1,0 +1,66 @@
+# Fusiona solo los PR de Dependabot cuando el CI de ese PR termina en verde.
+#
+# - Se dispara al terminar el flujo "CI" (workflow_run), así nunca fusiona
+#   antes de que pasen las pruebas y no depende de la opción "Allow auto-merge"
+#   ni de reglas de rama.
+# - No descarga ni ejecuta código del PR: solo llama a la API de GitHub.
+# - Comprueba que el autor sea dependabot[bot], que el commit probado sea el
+#   último del PR y que Dependabot lo marque como menor o de parche (lo demás,
+#   incluidos los saltos mayores y los PR sin ese dato, se hacen a mano).
+# - Fusiona con squash y fija el SHA probado: si llega otro commit, no fusiona.
+name: Dependabot auto-merge
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  fusionar:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Fusionar el PR si cumple las condiciones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA_PROBADO: ${{ github.event.workflow_run.head_sha }}
+          RAMA: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$RAMA" --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            echo "No hay un PR abierto para $RAMA."; exit 0
+          fi
+          autor=$(gh api "repos/$REPO/pulls/$pr" --jq '.user.login')
+          ultimo=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.sha')
+          if [ "$autor" != "dependabot[bot]" ]; then
+            echo "El PR #$pr no es de Dependabot ($autor)."; exit 0
+          fi
+          if [ "$ultimo" != "$SHA_PROBADO" ]; then
+            echo "El PR #$pr tiene commits nuevos; se espera a su propio CI."; exit 0
+          fi
+          # Solo se fusionan solos los cambios menores o de parche declarados por
+          # Dependabot. Si falta el dato (por ejemplo en imágenes de Docker), se
+          # revisa a mano: así un salto como Java 21 -> 24 nunca entra solo.
+          tipos=$(gh api "repos/$REPO/pulls/$pr/commits" --jq '.[].commit.message' | grep -o 'update-type: version-update:semver-[a-z]*' | sort -u || true)
+          if [ -z "$tipos" ] || echo "$tipos" | grep -qv -e 'semver-minor' -e 'semver-patch'; then
+            echo "El PR #$pr no es solo menor o de parche (${tipos:-sin dato}): se revisa a mano."; exit 0
+          fi
+          gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=squash -f sha="$SHA_PROBADO"
+          echo "PR #$pr fusionado."

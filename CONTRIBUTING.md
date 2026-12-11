@@ -69,6 +69,10 @@ se crean en producción.
 7. Se fusiona con **squash merge**: un commit limpio por PR. La rama se borra
    al fusionar.
 
+Los PR de Dependabot con versiones menores o parches se fusionan solos cuando
+CI pasa ([dependabot-auto-merge.yml](.github/workflows/dependabot-auto-merge.yml)).
+Las versiones mayores y las imágenes de Docker esperan una revisión a mano.
+
 ## Revisiones antes de abrir el PR
 
 CI corre lo mismo; si pasa en local, casi siempre pasa allá.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToSchool;
 use Database\Factories\AttendantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['user_id', 'relationship_id', 'is_active'])]
 class Attendant extends Model
 {
+    use BelongsToSchool;
+
     /** @var array<string, mixed> */
     protected $attributes = ['is_active' => true];
 

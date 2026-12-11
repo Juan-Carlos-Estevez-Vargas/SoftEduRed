@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToSchool;
 use Database\Factories\CourseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['name', 'is_active'])]
 class Course extends Model
 {
+    use BelongsToSchool;
+
     /** @var array<string, mixed> */
     protected $attributes = ['is_active' => true];
 

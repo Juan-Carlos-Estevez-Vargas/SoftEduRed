@@ -63,6 +63,30 @@ Luego, con esa cuenta, entra a **Institución** y pon el nombre, el NIT, el
 correo para datos personales, el escudo y la escala de notas del SIEE. La
 escala se fija cuando se registra la primera nota.
 
+## Varios colegios en la nube
+
+1. Compra o usa un dominio, por ejemplo `softedured.app`. Crea un registro DNS
+   comodín `*.softedured.app` que apunte al servidor. En Cloudflare, déjalo en
+   "solo DNS" para que Caddy pueda sacar los certificados.
+2. En `deploy/.env` pon `TENANCY_MODE=multi`,
+   `TENANCY_BASE_DOMAIN=softedured.app`, `CADDYFILE=Caddyfile.multi` y
+   `APP_URL=https://softedured.app`.
+3. Crea cada colegio y su primera cuenta:
+
+```bash
+dc="docker compose -f deploy/compose.yaml"
+$dc exec app php artisan softedured:crear-colegio sanjose "Colegio San José"
+$dc exec app php artisan softedured:crear-admin rectoria rectoria@sanjose.edu.co --colegio=sanjose
+```
+
+El colegio queda en `https://sanjose.softedured.app`. Caddy saca su
+certificado la primera vez que alguien entra, después de preguntarle a la app
+que el dominio sea de un colegio activo. Un colegio con dominio propio se crea
+con `--dominio=notas.sanjose.edu.co`, y ese dominio debe apuntar al servidor.
+
+Una instalación de un solo colegio (`TENANCY_MODE=single`) no necesita nada
+de esto: el colegio por defecto se crea en la migración.
+
 ## Escalar
 
 - **Más copias en el mismo servidor:**

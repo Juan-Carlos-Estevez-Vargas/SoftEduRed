@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Support\Institution;
+use App\Support\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['student_id', 'course_subject_id', 'academic_period_id', 'score', 'observation', 'recorded_by'])]
 class Grade extends Model
 {
+    use BelongsToSchool;
+
     public const MIN = 0.0;
 
     public const MAX = 5.0;

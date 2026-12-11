@@ -55,7 +55,7 @@ class SettingsController extends Controller
         $logo = $request->file('logo');
         if ($logo instanceof UploadedFile) {
             $this->deleteLogo();
-            $values['logo_path'] = $logo->storeAs('institucion', 'logo.'.$logo->extension(), ['disk' => $this->institution->diskName()]);
+            $values['logo_path'] = $logo->storeAs('institucion/'.$this->institution->schoolId(), 'logo.'.$logo->extension(), ['disk' => $this->institution->diskName()]);
         } elseif ($request->boolean('remove_logo')) {
             $this->deleteLogo();
             $values['logo_path'] = null;

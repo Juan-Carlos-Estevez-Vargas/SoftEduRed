@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Grade;
 use App\Models\User;
 use App\Support\Institution;
+use App\Support\Tenancy\CurrentSchool;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -82,7 +83,7 @@ it('guarda el escudo en almacenamiento privado y lo sirve por su ruta', function
         ...$this->valid, 'logo' => UploadedFile::fake()->image('escudo.png', 200, 200),
     ])->assertSessionHasNoErrors();
 
-    Storage::disk('local')->assertExists('institucion/logo.png');
+    Storage::disk('local')->assertExists('institucion/'.app(CurrentSchool::class)->id().'/logo.png');
     $this->get(route('institution.logo'))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
 });
 
@@ -95,8 +96,8 @@ it('guarda el escudo en el almacenamiento compartido cuando hay varios servidore
         ...$this->valid, 'logo' => UploadedFile::fake()->image('escudo.png', 200, 200),
     ])->assertSessionHasNoErrors();
 
-    Storage::disk('s3')->assertExists('institucion/logo.png');
-    Storage::disk('local')->assertMissing('institucion/logo.png');
+    Storage::disk('s3')->assertExists('institucion/'.app(CurrentSchool::class)->id().'/logo.png');
+    Storage::disk('local')->assertMissing('institucion/'.app(CurrentSchool::class)->id().'/logo.png');
     $this->get(route('institution.logo'))->assertOk();
 });
 

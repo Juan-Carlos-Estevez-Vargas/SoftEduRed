@@ -6,7 +6,10 @@ namespace App\Console\Commands;
 
 use App\Enums\RoleSlug;
 use App\Models\DocumentType;
+use App\Models\School;
 use App\Services\UserRegistrar;
+use App\Support\Tenancy\CurrentSchool;
+use App\Support\Tenancy\SchoolRule;
 use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Password;
@@ -25,11 +28,27 @@ class CreateAdmin extends Command
         {--nombre=Administración : Primer nombre}
         {--apellido=Institución : Primer apellido}
         {--tipo=CC : Código del tipo de documento}
-        {--documento= : Número de documento}';
+        {--documento= : Número de documento}
+        {--colegio= : Subdominio (slug) del colegio; si se omite, el colegio por defecto}';
 
     protected $description = 'Crea una cuenta de administración y entrega el enlace para crear su contraseña';
 
-    public function handle(UserRegistrar $registrar): int
+    public function handle(UserRegistrar $registrar, CurrentSchool $current): int
+    {
+        $slug = $this->option('colegio');
+        $school = is_string($slug) && $slug !== ''
+            ? School::query()->where('slug', $slug)->first()
+            : CurrentSchool::defaultSchool();
+        if ($school === null) {
+            $this->error('No existe ese colegio. Créalo con: php artisan softedured:crear-colegio');
+
+            return self::FAILURE;
+        }
+
+        return $current->run($school, fn () => $this->createFor($school, $registrar));
+    }
+
+    private function createFor(School $school, UserRegistrar $registrar): int
     {
         $data = [
             'username' => (string) $this->argument('usuario'),
@@ -40,7 +59,7 @@ class CreateAdmin extends Command
         ];
 
         $validator = Validator::make($data, [
-            'username' => ['required', 'max:45', 'regex:/^[A-Za-z0-9._-]+$/', 'unique:users,username'],
+            'username' => ['required', 'max:45', 'regex:/^[A-Za-z0-9._-]+$/', SchoolRule::unique('users', 'username')],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'first_name' => ['required', 'max:40'],
             'surname' => ['required', 'max:40'],
@@ -56,7 +75,7 @@ class CreateAdmin extends Command
 
         $type = DocumentType::query()->where('code', (string) $this->option('tipo'))->first();
         if ($type === null) {
-            $this->error('No existe ese tipo de documento. Corre primero: php artisan db:seed --class=CatalogSeeder');
+            $this->error('No existe ese tipo de documento. Corre primero: php artisan db:seed --class=CatalogSeeder (o crea el colegio con softedured:crear-colegio)');
 
             return self::FAILURE;
         }
@@ -72,7 +91,7 @@ class CreateAdmin extends Command
 
         $this->info("Cuenta {$user->username} creada.");
         $this->line('Enlace para crear la contraseña (sirve una vez, vence en 60 minutos y reemplaza al que llegó por correo):');
-        $this->line(route('password.reset', ['token' => $token, 'email' => $user->email]));
+        $this->line($school->url(route('password.reset', ['token' => $token, 'email' => $user->email], false)));
 
         return self::SUCCESS;
     }
