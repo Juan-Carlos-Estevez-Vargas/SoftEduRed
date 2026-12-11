@@ -10,7 +10,7 @@ main { max-width: 56rem; margin: 2rem auto; padding: 0 1rem; }
 .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: .5rem; padding: 2rem; max-width: 26rem; margin: 2rem auto; }
 .tarjeta.ancha { max-width: none; }
 label { display: block; font-weight: 600; margin-top: 1rem; }
-input[type=text], input[type=email], input[type=password] { width: 100%; padding: .6rem; margin-top: .25rem; border: 1px solid var(--borde); border-radius: .375rem; font: inherit; background: var(--fondo); color: var(--texto); }
+input:not([type]), input[type=text], input[type=tel], input[type=url], input[type=email], input[type=password] { width: 100%; padding: .6rem; margin-top: .25rem; border: 1px solid var(--borde); border-radius: .375rem; font: inherit; background: var(--fondo); color: var(--texto); }
 button, .boton { display: inline-block; margin-top: 1.25rem; padding: .6rem 1.2rem; border: 0; border-radius: .375rem; background: var(--acento); color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
 @media (prefers-color-scheme: dark) { button, .boton { color: #111827; } }
 button.secundario { background: transparent; color: var(--acento); border: 1px solid var(--acento); }
@@ -19,6 +19,7 @@ button.secundario { background: transparent; color: var(--acento); border: 1px s
 .estado { color: var(--ok); }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--borde); }
+caption { text-align: left; padding: .5rem 0; }
 .en-linea { display: inline; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .menu { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
@@ -65,7 +66,7 @@ code { overflow-wrap: anywhere; }
 
 /* Pantallas táctiles: objetivos de al menos 44 px. */
 @media (pointer: coarse) {
-  button, .boton, select, input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search] { min-height: 2.75rem; }
+  button, .boton, select, input:not([type]), input[type=text], input[type=tel], input[type=url], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search] { min-height: 2.75rem; }
   input[type=checkbox] { width: 1.5rem; height: 1.5rem; }
   .menu a, .pie a { display: inline-block; padding: .5rem 0; }
 }

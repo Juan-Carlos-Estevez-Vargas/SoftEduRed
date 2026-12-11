@@ -48,10 +48,10 @@ class DemoSeeder extends Seeder
 
         $courses = Course::factory()->count(3)->create();
 
-        for ($i = 0; $i < 4; $i++) {
+        for ($i = 0; $i < 6; $i++) {
             $teacher = Teacher::factory()->create(['user_id' => $this->userWithRole($cc, RoleSlug::Teacher)->id]);
             Subject::factory()->create(['teacher_id' => $teacher->id])
-                ->courses()->attach($courses->random(2)->pluck('id'));
+                ->courses()->attach($courses->pluck('id'));
         }
 
         foreach ($courses as $course) {
@@ -82,11 +82,13 @@ class DemoSeeder extends Seeder
 
         foreach (CourseSubject::query()->with(['course.students', 'subject.teacher'])->get() as $courseSubject) {
             foreach ($courseSubject->course->students ?? [] as $student) {
+                $score = fake()->randomFloat(1, 2, 5);
                 Grade::query()->create([
                     'student_id' => $student->id,
                     'course_subject_id' => $courseSubject->id,
                     'academic_period_id' => $closed->id,
-                    'score' => fake()->randomFloat(1, 1, 5),
+                    'score' => $score,
+                    'observation' => $score < 3 ? 'Debe presentar plan de mejoramiento.' : null,
                     'recorded_by' => $courseSubject->subject?->teacher?->user_id,
                 ]);
 
