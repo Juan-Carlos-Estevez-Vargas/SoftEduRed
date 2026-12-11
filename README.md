@@ -152,7 +152,8 @@ Para reportar una vulnerabilidad, sigue la [política de seguridad](SECURITY.md)
 
 El mismo código funciona en la nube, en un servidor del colegio o en un solo equipo, con
 `deploy/compose.yaml`; solo cambia la dirección del sitio. En la nube se escala con más
-copias de la app (`--scale app=3`) detrás de Caddy, y puede empezar con servicios gratis
+copias de la app (`--scale app=3`) detrás de Caddy, atiende varios colegios en una sola
+instalación (cada uno en su subdominio, sin ver los datos de los demás) y puede empezar con servicios gratis
 (Oracle Cloud Always Free, Cloudflare, R2 y Resend). Guía en
 [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) y razones en el
 [ADR 0004](docs/adr/0004-modos-de-despliegue-y-multiples-colegios.md).

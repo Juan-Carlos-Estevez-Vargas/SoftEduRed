@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'document', 'version', 'accepted_at', 'ip_hash', 'user_agent'])]
 class Consent extends Model
 {
+    use BelongsToSchool;
+
     public const PRIVACY = 'privacy';
 
     public const TERMS = 'terms';

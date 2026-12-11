@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\RoleSlug;
+use App\Support\Tenancy\BelongsToSchool;
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -18,6 +19,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['user_id', 'attendant_id', 'course_id', 'is_active'])]
 class Student extends Model
 {
+    use BelongsToSchool;
+
     /** @var array<string, mixed> */
     protected $attributes = ['is_active' => true];
 

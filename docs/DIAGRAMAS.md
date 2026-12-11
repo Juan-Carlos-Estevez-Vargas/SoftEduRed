@@ -55,8 +55,14 @@ flowchart TB
 
 ## Modelo de datos
 
+Casi todas las tablas llevan `school_id` (ver «Varios colegios»); aquí se omite
+para que se lea mejor. Los roles son de toda la plataforma.
+
 ```mermaid
 erDiagram
+  schools ||--o{ users : "tiene"
+  schools ||--o{ courses : "tiene"
+  schools ||--o{ settings : "configura"
   document_types ||--o{ users : "identifica"
   genders |o--o{ users : ""
   users ||--o{ role_user : ""
@@ -80,9 +86,29 @@ erDiagram
   users |o--o{ audit_logs : "hace"
   users ||--o{ consents : "acepta"
   settings {
-    string key PK
+    bigint school_id FK
+    string key
     text value
   }
+```
+
+## Varios colegios
+
+Cada petición se resuelve a un colegio antes que todo lo demás. Con
+`TENANCY_MODE=single` siempre es el colegio por defecto; con `multi`, el del
+subdominio o dominio propio.
+
+```mermaid
+flowchart TB
+  R["Petición a sanjose.softedured.app"] --> RS["ResolveSchool<br/>dominio → colegio activo"]
+  RS -- "no existe o inactivo" --> X["404"]
+  RS --> CS["CurrentSchool = San José"]
+  CS --> MW["Sesión · usuario · límites · rol"]
+  MW --> Q["Consultas Eloquent"]
+  Q --> SC["SchoolScope<br/>WHERE school_id = San José"]
+  Q --> CR["Al crear: school_id = San José<br/>nunca se cambia después"]
+  V["Validación exists / unique"] --> SR["SchoolRule<br/>solo filas del colegio"]
+  C["Caddy (TLS bajo demanda)"] -- "¿doy certificado a este dominio?" --> T["/_tls/permitido"]
 ```
 
 ## Asistencia y notas

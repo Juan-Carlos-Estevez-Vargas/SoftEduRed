@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\RoleSlug;
+use App\Support\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 /** Una asignatura dictada en un curso. Las inasistencias se registran sobre ella. */
 class CourseSubject extends Pivot
 {
+    use BelongsToSchool;
+
     /** @var array<string, mixed> */
     protected $attributes = ['is_active' => true];
 

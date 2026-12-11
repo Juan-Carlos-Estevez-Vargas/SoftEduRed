@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToSchool;
 use Database\Factories\AcademicPeriodFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'year', 'starts_on', 'ends_on', 'is_open'])]
 class AcademicPeriod extends Model
 {
+    use BelongsToSchool;
+
     /** @use HasFactory<AcademicPeriodFactory> */
     use HasFactory;
 

@@ -19,6 +19,8 @@ x-app: &app
     CACHE_STORE: redis
     QUEUE_CONNECTION: redis
     TRUSTED_PROXIES: "*"
+    TENANCY_MODE: ${TENANCY_MODE:-single}
+    TENANCY_BASE_DOMAIN: ${TENANCY_BASE_DOMAIN:-}
   volumes:
     - storage:/var/www/html/storage/app
   restart: unless-stopped
@@ -34,7 +36,7 @@ services:
       - "${HTTPS_PORT:-443}:443"
       - "${HTTPS_PORT:-443}:443/udp"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:

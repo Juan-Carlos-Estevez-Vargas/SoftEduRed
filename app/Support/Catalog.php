@@ -9,8 +9,8 @@ use App\Models\Course;
 use App\Models\DocumentType;
 use App\Models\Gender;
 use App\Models\Relationship;
+use App\Support\Tenancy\SchoolRule;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Validation\Rule;
 
 /**
  * Catálogos que la administración edita con la misma pantalla: tipos de
@@ -82,16 +82,16 @@ final class Catalog
 
         return match ($this->slug) {
             'tipos-documento' => [
-                'code' => ['required', 'string', 'max:5', Rule::unique($table)->ignore($ignore)],
+                'code' => ['required', 'string', 'max:5', SchoolRule::unique($table)->ignore($ignore)],
                 'description' => ['required', 'string', 'max:60'],
                 'is_active' => ['boolean'],
             ],
             'generos', 'parentescos' => [
-                'description' => ['required', 'string', 'max:40', Rule::unique($table)->ignore($ignore)],
+                'description' => ['required', 'string', 'max:40', SchoolRule::unique($table)->ignore($ignore)],
                 'is_active' => ['boolean'],
             ],
             'cursos' => [
-                'name' => ['required', 'string', 'max:40', Rule::unique($table)->ignore($ignore)],
+                'name' => ['required', 'string', 'max:40', SchoolRule::unique($table)->ignore($ignore)],
                 'is_active' => ['boolean'],
             ],
             'periodos' => [

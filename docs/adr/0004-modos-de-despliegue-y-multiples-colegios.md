@@ -55,6 +55,23 @@ mantener.
    - Errores: Sentry.
    - Disponibilidad: UptimeRobot.
 
+## Cómo quedó implementado (fase B)
+
+- `TENANCY_MODE=single|multi`, `TENANCY_BASE_DOMAIN` y `TENANCY_DEFAULT_SCHOOL`.
+  El middleware `ResolveSchool` va primero en el grupo web.
+- La tabla `schools` (slug, dominio propio y activo) y `school_id` en todas las
+  tablas con datos de un colegio, también los catálogos. Los roles son
+  comunes. La migración crea el colegio por defecto con los datos existentes.
+- `BelongsToSchool` agrega el alcance, llena `school_id` al crear y prohíbe
+  cambiarlo. `SchoolRule::exists/unique` hace lo mismo en la validación.
+- Usuario, documento, curso, periodo y catálogos son únicos por colegio. El
+  correo es único en toda la plataforma: así los tokens de recuperación de
+  contraseña, que van por correo, no se cruzan entre colegios.
+- `softedured:crear-colegio` crea el colegio con sus catálogos, y
+  `softedured:crear-admin --colegio=<slug>` crea su primera cuenta.
+- `deploy/Caddyfile.multi` saca certificados bajo demanda solo para dominios
+  que `/_tls/permitido` reconoce como de un colegio activo.
+
 ## Consecuencias
 
 - Sumar un colegio es crear un registro, no un servidor. Las actualizaciones

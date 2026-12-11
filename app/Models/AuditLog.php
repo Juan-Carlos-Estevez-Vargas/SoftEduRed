@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -23,6 +24,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'action', 'subject_type', 'subject_id', 'ip_hash', 'meta'])]
 class AuditLog extends Model
 {
+    use BelongsToSchool;
     use MassPrunable;
 
     public const UPDATED_AT = null;

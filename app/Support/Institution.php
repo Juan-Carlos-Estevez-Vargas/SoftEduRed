@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Models\Setting;
+use App\Support\Tenancy\CurrentSchool;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Datos de la institución que usa esta instalación. Lee la tabla settings y,
- * si un valor no está, usa config/institution.php. Así el mismo software se
- * instala en varios colegios y cada uno lo ajusta desde la app.
+ * Datos del colegio de la petición. Lee su configuración en la tabla settings
+ * y, con un solo colegio, completa lo que falte con config/institution.php.
  */
 final class Institution
 {
@@ -29,14 +29,25 @@ final class Institution
             ? Setting::query()->pluck('value', 'key')->all()
             : [];
 
-        $value = $this->stored[$key] ?? config("institution.{$key}");
+        // Con varios colegios, los valores de config/institution.php (variables de entorno de
+        // la plataforma) no sirven como datos de un colegio, salvo la escala de notas.
+        $fallback = CurrentSchool::isSingle() || in_array($key, self::SCALE_KEYS, true)
+            ? config("institution.{$key}")
+            : null;
+        $value = $this->stored[$key] ?? $fallback;
 
         return $value === null || $value === '' ? null : (string) $value;
     }
 
     public function name(): string
     {
-        return $this->get('name') ?? 'Institución Educativa';
+        return $this->get('name') ?? app(CurrentSchool::class)->get()->name ?? 'Institución Educativa';
+    }
+
+    /** Carpeta del colegio en el almacenamiento, para que los archivos no se mezclen. */
+    public function schoolId(): int
+    {
+        return app(CurrentSchool::class)->require()->id;
     }
 
     public function email(): string

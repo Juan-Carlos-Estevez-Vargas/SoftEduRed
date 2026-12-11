@@ -6,6 +6,7 @@ namespace App\Http\Requests\Auth;
 
 use App\Models\User;
 use App\Services\TurnstileVerifier;
+use App\Support\Tenancy\CurrentSchool;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -83,6 +84,8 @@ class LoginRequest extends FormRequest
 
     private function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('login')->toString()).'|'.$this->ip());
+        $school = app(CurrentSchool::class)->id();
+
+        return Str::transliterate($school.'|'.Str::lower($this->string('login')->toString()).'|'.$this->ip());
     }
 }

@@ -14,6 +14,7 @@ use App\Models\Relationship;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\UserRegistrar;
+use App\Support\Tenancy\SchoolRule;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -109,19 +110,19 @@ class UserController extends Controller
         $id = $user?->id;
 
         return $request->validate([
-            'document_type_id' => ['required', 'integer', 'exists:document_types,id'],
+            'document_type_id' => ['required', 'integer', SchoolRule::exists('document_types')],
             'document_number' => [
                 'required', 'string', 'max:20', 'regex:/^[A-Za-z0-9-]+$/',
-                Rule::unique('users')->where('document_type_id', $request->integer('document_type_id'))->ignore($id),
+                SchoolRule::unique('users')->where('document_type_id', $request->integer('document_type_id'))->ignore($id),
             ],
             'first_name' => ['required', 'string', 'max:40'],
             'second_name' => ['nullable', 'string', 'max:40'],
             'surname' => ['required', 'string', 'max:40'],
             'second_surname' => ['nullable', 'string', 'max:40'],
-            'gender_id' => ['nullable', 'integer', 'exists:genders,id'],
+            'gender_id' => ['nullable', 'integer', SchoolRule::exists('genders')],
             'address' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9 +()-]+$/'],
-            'username' => ['required', 'string', 'max:45', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users')->ignore($id)],
+            'username' => ['required', 'string', 'max:45', 'regex:/^[A-Za-z0-9._-]+$/', SchoolRule::unique('users')->ignore($id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($id)],
         ]);
     }
@@ -131,11 +132,11 @@ class UserController extends Controller
     {
         return match ($role) {
             RoleSlug::Attendant => $request->validate([
-                'relationship_id' => ['required', 'integer', 'exists:relationships,id'],
+                'relationship_id' => ['required', 'integer', SchoolRule::exists('relationships')],
             ]),
             RoleSlug::Student => $request->validate([
-                'attendant_id' => ['required', 'integer', 'exists:attendants,id'],
-                'course_id' => ['nullable', 'integer', 'exists:courses,id'],
+                'attendant_id' => ['required', 'integer', SchoolRule::exists('attendants')],
+                'course_id' => ['nullable', 'integer', SchoolRule::exists('courses')],
             ]),
             default => [],
         };
