@@ -11,7 +11,6 @@ use App\Support\Institution;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /** Datos de la institución, logo y escala de notas, editables por la administración. */
@@ -56,7 +55,7 @@ class SettingsController extends Controller
         $logo = $request->file('logo');
         if ($logo instanceof UploadedFile) {
             $this->deleteLogo();
-            $values['logo_path'] = $logo->storeAs('institucion', 'logo.'.$logo->extension(), 'local');
+            $values['logo_path'] = $logo->storeAs('institucion', 'logo.'.$logo->extension(), ['disk' => $this->institution->diskName()]);
         } elseif ($request->boolean('remove_logo')) {
             $this->deleteLogo();
             $values['logo_path'] = null;
@@ -72,7 +71,7 @@ class SettingsController extends Controller
     {
         $current = $this->institution->get('logo_path');
         if ($current !== null) {
-            Storage::disk('local')->delete($current);
+            $this->institution->disk()->delete($current);
         }
     }
 }

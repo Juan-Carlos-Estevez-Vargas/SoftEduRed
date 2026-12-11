@@ -6,3 +6,5 @@ node_modules
 storage/logs/*
 legacy
 coverage
+deploy/.env
+docs/capturas

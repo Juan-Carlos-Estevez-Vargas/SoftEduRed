@@ -23,6 +23,7 @@
 - [Funcionalidades](#funcionalidades)
 - [Tecnologías](#tecnologías)
 - [Inicio rápido](#inicio-rápido)
+- [Dónde se instala](#dónde-se-instala)
 - [Configurar un colegio nuevo](#configurar-un-colegio-nuevo)
 - [Comandos](#comandos)
 - [Arquitectura](#arquitectura)
@@ -90,6 +91,7 @@ En el celular el menú se recoge y las tablas se deslizan de lado:
 | Pruebas y calidad | Pest, Larastan nivel 8, Pint, Semgrep |
 | Protección contra bots | Cloudflare Turnstile |
 | Entorno local | Docker Compose (app, MariaDB, Mailpit) |
+| Despliegue | Caddy (HTTPS automático y balanceo), Redis, copias web escalables, worker y scheduler |
 
 ## Inicio rápido
 
@@ -131,7 +133,7 @@ php artisan serve
 
 Diagramas de arquitectura, modelo de datos y CI en
 [docs/DIAGRAMAS.md](docs/DIAGRAMAS.md). La razón para pasar a Laravel está en
-[docs/adr/0001-migrar-a-laravel.md](docs/adr/0001-migrar-a-laravel.md) y la de que cada colegio lo configure desde la app en [docs/adr/0003-producto-configurable-por-institucion.md](docs/adr/0003-producto-configurable-por-institucion.md).
+[docs/adr/0001-migrar-a-laravel.md](docs/adr/0001-migrar-a-laravel.md), la de que cada colegio lo configure desde la app en [docs/adr/0003-producto-configurable-por-institucion.md](docs/adr/0003-producto-configurable-por-institucion.md) y la de los modos de despliegue en [docs/adr/0004-modos-de-despliegue-y-multiples-colegios.md](docs/adr/0004-modos-de-despliegue-y-multiples-colegios.md).
 
 ## Seguridad
 
@@ -145,6 +147,15 @@ Funciona desde celulares de 320 px hasta escritorio, se puede instalar en la pan
 
 Para producción mira [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md). El estado de cada punto está en [docs/SEGURIDAD_OWASP.md](docs/SEGURIDAD_OWASP.md).
 Para reportar una vulnerabilidad, sigue la [política de seguridad](SECURITY.md).
+
+## Dónde se instala
+
+El mismo código funciona en la nube, en un servidor del colegio o en un solo equipo, con
+`deploy/compose.yaml`; solo cambia la dirección del sitio. En la nube se escala con más
+copias de la app (`--scale app=3`) detrás de Caddy, y puede empezar con servicios gratis
+(Oracle Cloud Always Free, Cloudflare, R2 y Resend). Guía en
+[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) y razones en el
+[ADR 0004](docs/adr/0004-modos-de-despliegue-y-multiples-colegios.md).
 
 ## Configurar un colegio nuevo
 

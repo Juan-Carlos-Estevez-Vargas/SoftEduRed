@@ -2,9 +2,11 @@
 FROM php:8.4-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libicu-dev libzip-dev unzip \
-    && docker-php-ext-install intl pdo_mysql zip opcache \
-    && rm -rf /var/lib/apt/lists/*
+    && apt-get install -y --no-install-recommends libicu-dev libzip-dev unzip curl \
+    && docker-php-ext-install intl pdo_mysql zip opcache pcntl \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && rm -rf /var/lib/apt/lists/* /tmp/pear
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -25,5 +27,8 @@ RUN composer dump-autoload --optimize --no-dev \
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/softedured-entrypoint
 
 USER www-data
+# Con varias copias detrás de un balanceador, este chequeo saca de rotación a la que falle.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD if [ "${CONTAINER_ROLE:-web}" = "web" ]; then curl -fsS http://localhost/up >/dev/null; fi
 ENTRYPOINT ["softedured-entrypoint"]
 CMD ["apache2-foreground"]

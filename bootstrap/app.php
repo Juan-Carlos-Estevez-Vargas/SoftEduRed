@@ -28,6 +28,13 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureUserIsActive::class,
             EnsureConsent::class,
         ]);
+        // Detrás de un balanceador o proxy (Caddy, Nginx, Cloudflare, un balanceador de la nube):
+        // TRUSTED_PROXIES con sus IP o rangos separados por coma, o "*" si solo el proxy llega a la app.
+        // Sin esto Laravel no ve el HTTPS ni la IP real, y los límites por IP fallan.
+        $proxies = env('TRUSTED_PROXIES');
+        if (is_string($proxies) && $proxies !== '') {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
         $middleware->alias(['role' => EnsureUserHasRole::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('panel'));

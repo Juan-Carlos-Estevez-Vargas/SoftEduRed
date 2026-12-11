@@ -1,7 +1,7 @@
 # 0003. Producto configurable por institución
 
 - Fecha: 2026-12-10
-- Estado: aceptada
+- Estado: aceptada; la decisión de una instalación por colegio la reemplaza el [ADR 0004](0004-modos-de-despliegue-y-multiples-colegios.md)
 
 ## Contexto
 
