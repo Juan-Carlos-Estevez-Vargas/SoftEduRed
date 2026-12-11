@@ -2,7 +2,7 @@
 #
 #   1. Busca secretos en los archivos y en todo el historial de git.
 #   2. Revisa que los enlaces internos de la documentación no estén rotos.
-#   3. PHP 8.4: composer validate y audit, formato (Pint), tipos (Larastan
+#   3. PHP 8.5: composer validate y audit, formato (Pint), tipos (Larastan
 #      nivel 8) y pruebas (Pest) con cobertura mínima de 70 %.
 #   4. Semgrep busca inyección SQL, XSS y demás (CodeQL no analiza PHP).
 name: CI
@@ -34,7 +34,7 @@ jobs:
       # La misma versión que la imagen de Docker.
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
         with:
-          php-version: "8.4"
+          php-version: "8.5"
           coverage: pcov
           tools: composer:v2
       - name: Sin secretos en el repo ni en el historial

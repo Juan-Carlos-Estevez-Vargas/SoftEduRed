@@ -86,7 +86,7 @@ En el celular el menú se recoge y las tablas se deslizan de lado:
 
 | Capa | Tecnología |
 | --- | --- |
-| Backend | PHP 8.4, Laravel 13 |
+| Backend | PHP 8.5, Laravel 13 |
 | Base de datos | MariaDB 11 (SQLite en memoria para las pruebas) |
 | Pruebas y calidad | Pest, Larastan nivel 8, Pint, Semgrep |
 | Protección contra bots | Cloudflare Turnstile |
